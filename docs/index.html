@@ -8,8 +8,8 @@
 <meta name="description" content="Leaderboards with per-entry profiles: proactive personal agents graded by a hindsight-grounded verifier, and persona crowds graded for collapse, shared hallucination and metacognition. Simulated, runs in the browser.">
 <style>
 :root{
-  --bg:#0f1115;--panel:#15171c;--row:#181b21;--row2:#1c1f26;--line:#262a32;--line2:#30353f;
-  --ink:#e7e9ee;--mute:#9aa1ad;--faint:#6b7280;--acc:#5fb3c4;--acc2:#8fd3df;--up:#4fbf8f;--down:#e07a6a;--warn:#d9a441;
+  --bg:#ffffff;--panel:#ffffff;--row:#f7f7f4;--row2:#f1f1ec;--line:#e6e6e1;--line2:#cfcfc8;
+  --ink:#161616;--mute:#55554f;--faint:#8a8a82;--acc:#1e6b52;--acc2:#1e6b52;--up:#1e6b52;--down:#b03a2e;--warn:#a66a00;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -21,15 +21,15 @@ header{border-bottom:1px solid var(--line)}
 .brand small{color:var(--faint);font-weight:400;margin-left:8px}
 .tabs{display:flex;gap:2px}
 .tab{padding:7px 12px;border-radius:6px;color:var(--mute);cursor:pointer;user-select:none}
-.tab.on{background:var(--row2);color:var(--ink)}
+.tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc);border-radius:0}
 @media (max-width:700px){.brand small{display:none}.top{overflow-x:auto;gap:10px}.tab{white-space:nowrap;padding:6px 8px}.top>a{white-space:nowrap}}
 .hero{padding:26px 0 8px}
-.hero h1{font-size:24px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.hero h1{font-family:Georgia,'Iowan Old Style',serif;font-size:27px;margin:0 0 6px;font-weight:600;letter-spacing:-.005em}
 .hero p{margin:0;color:var(--mute);max-width:900px}
 .view{display:none}.view.on{display:block}
 .toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 10px;color:var(--mute);font-size:13px;flex-wrap:wrap}
-.toolbar select,.toolbar button{background:var(--row);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
-.board{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.toolbar select,.toolbar button{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
+.board{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);overflow:hidden;background:var(--panel)}
 .scrollx{overflow-x:auto}
 table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
 .lb th{font-weight:500;color:var(--faint);font-size:12px;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
@@ -40,32 +40,34 @@ table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeri
 .lb tr.r:hover td{background:var(--row)}
 .lb tr.r.open td{background:var(--row2)}
 .lb tr.r.open td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.detail > td{border-bottom:2px solid var(--line2)!important}
+.dwrap{background:var(--row)}
 .rank{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--row2);color:var(--mute);font-size:11.5px;font-weight:600}
-.rank.g1{background:#c9a227;color:#1a1400}.rank.g2{background:#a7adb7;color:#111}.rank.g3{background:#b0703f;color:#140a02}
+.rank{background:none!important;color:var(--faint);font-weight:500;width:auto}
 .name{text-align:left!important}
 .name{white-space:normal!important;max-width:290px;min-width:200px}
 .name b{font-weight:600}.name span{display:block;color:var(--faint);font-size:12px}
 .main{font-size:15px;font-weight:600}
 .mini{display:block;height:3px;background:var(--line2);border-radius:2px;margin-top:5px;width:70px}
 .mini i{display:block;height:3px;background:var(--acc);border-radius:2px}
-.chip{display:inline-block;min-width:46px;padding:3px 6px;border-radius:5px;font-weight:600;font-size:12.5px;color:#0d1114}
+.chip{display:inline-block;min-width:52px;font-size:13px;color:var(--ink);text-align:right}.chip i{display:block;height:3px;background:var(--acc);margin:3px 0 0 auto;opacity:.85}
 .neg{color:var(--down)}.pos{color:var(--up)}
 .detail > td{padding:0!important;max-width:0;background:var(--panel)!important;cursor:default}
 .detail .dwrap td{background:transparent!important}
 .dwrap{padding:18px 18px 22px;text-align:left;white-space:normal}
 .dhead{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:900px){.dhead{grid-template-columns:1fr}}
-.dname{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.dname{font-family:Georgia,'Iowan Old Style',serif;font-size:25px;font-weight:600}
 .dsub{color:var(--mute);margin:2px 0 6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--row);border:1px solid var(--line);border-radius:8px;padding:10px 11px 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 11px 8px}
 .card .k{font-size:12.5px;color:var(--mute);min-height:34px;line-height:1.3}
 .card .v{font-size:21px;font-weight:600;margin:4px 0 4px;font-variant-numeric:tabular-nums}
 .card .rk{font-size:11.5px;color:var(--faint)}
 .dir{font-size:12px;margin-left:2px}
 .groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
 @media (max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.group h4{margin:0 0 8px;font-size:13px;font-weight:600;padding-bottom:7px;border-bottom:2px solid var(--line2)}
+.group h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--ink)}
 .group .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec{font-size:15px;font-weight:600;margin:24px 0 8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -77,23 +79,23 @@ table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeri
 .bars td.d{text-align:right;color:var(--faint);font-size:11.5px;padding-left:6px;font-variant-numeric:tabular-nums}
 .track{position:relative;height:6px;background:var(--line);border-radius:3px;margin:0 6px 0 10px;min-width:90px}
 .track i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--acc)}
-.track b{position:absolute;top:-3px;width:2px;height:12px;background:#e7e9ee}
+.track b{position:absolute;top:-3px;width:2px;height:12px;background:#161616}
 .dl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .dl td:first-child{white-space:normal!important}
 .dl td{padding:6px 0;border-bottom:1px solid var(--line)}
 .dl td.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:8px}
 .dchip{display:inline-block;min-width:52px;text-align:center;padding:2px 6px;border-radius:4px;font-size:12px;font-variant-numeric:tabular-nums}
-.dchip.up{background:rgba(79,191,143,.16);color:var(--up)}.dchip.dn{background:rgba(224,122,106,.16);color:var(--down)}
+.dchip.up{color:var(--up)}.dchip.dn{color:var(--down)}.dchip{font-weight:600}
 .dwrap td{text-align:left}
 .dwrap .bars td{padding:4px 0;border:0}.dwrap .dl td{padding:6px 0;border-bottom:1px solid var(--line)}.dwrap .dl td.n{padding:6px 0 6px 8px}.dwrap td.n,.dwrap td.d{text-align:right}
 .dhead .cards{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
 .legend{color:var(--faint);font-size:12px;margin-top:6px}
 .note{color:var(--mute);font-size:13px;margin-top:10px;max-width:1000px}
-.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px;background:var(--row);border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
 .ctrls label{display:flex;justify-content:space-between}
 .ctrls output{color:var(--ink);font-variant-numeric:tabular-nums}
 .ctrls input{width:100%;accent-color:var(--acc)}
-article{max-width:780px;color:#d6d9df;font-size:15.5px;line-height:1.65;padding-bottom:40px}
+article{max-width:780px;color:#2b2b28;font-size:15.5px;line-height:1.65;padding-bottom:40px}
 article h2{font-size:19px;margin:28px 0 8px;color:var(--ink)}
 article li{margin-bottom:6px}
 code{background:var(--row2);padding:1px 5px;border-radius:4px;font-size:.9em}
@@ -181,7 +183,7 @@ const NS = "http://www.w3.org/2000/svg";
 const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const mean = (x) => x.length ? x.reduce((s, v) => s + v, 0) / x.length : NaN;
 const fmt = { pct: (v) => (100 * v).toFixed(1) + "%", s100: (v) => (100 * v).toFixed(1), f2: (v) => v.toFixed(2), f3: (v) => v.toFixed(3), f1: (v) => v.toFixed(1) };
-const ACC = "#5fb3c4", FAINT = "#6b7280", MUTE = "#9aa1ad", LINE = "#262a32", INK = "#e7e9ee";
+const ACC = "#1e6b52", FAINT = "#8a8a82", MUTE = "#55554f", LINE = "#e6e6e1", INK = "#161616";
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
@@ -191,8 +193,8 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
 // colour scale for chips: low = slate, high = teal
 function chipColor(t) { t = Math.max(0, Math.min(1, t)); const a = [74, 85, 104], b = [95, 179, 196];
   return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`; }
-function chip(v, lo, hi, text, invert) { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5;
-  return `<span class="chip" style="background:${chipColor(invert ? 1 - t : t)}">${text}</span>`; }
+function chip(v, lo, hi, text, invert) { let t = hi > lo ? (v - lo) / (hi - lo) : 0.5; if (invert) t = 1 - t;
+  return `<span class="chip">${text}<i style="width:${Math.round(8 + 92 * t)}%"></i></span>`; }
 function rankOf(arr, v, higherBetter) { const s = arr.slice().sort((a, b) => higherBetter ? b - a : a - b); return s.indexOf(v) + 1; }
 
 // strip plot: all entries as ticks, current one highlighted, mean dashed
@@ -200,7 +202,7 @@ function strip(values, cur, lo, hi) {
   const w = 120, h = 14, X = (v) => 2 + (w - 4) * (hi > lo ? (v - lo) / (hi - lo) : 0.5);
   let s = `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;height:14px;margin:2px 0 4px">`;
   s += `<line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="${LINE}"/>`;
-  values.forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="3" y2="${h - 3}" stroke="#4b5260" stroke-width="1.6"/>`);
+  values.forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="3" y2="${h - 3}" stroke="#bdbdb5" stroke-width="1.6"/>`);
   const m = mean(values); s += `<line x1="${X(m)}" x2="${X(m)}" y1="1" y2="${h - 1}" stroke="${MUTE}" stroke-dasharray="2 2"/>`;
   s += `<line x1="${X(cur)}" x2="${X(cur)}" y1="0" y2="${h}" stroke="${ACC}" stroke-width="3"/>`;
   return s + `</svg>`;
@@ -218,7 +220,7 @@ function radar(axes, vals, means, size) {
   axes.forEach((a, i) => { const [x, y] = P(i, 1), [lx, ly] = P(i, 1.34); s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${LINE}"/>`;
     s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" fill="${MUTE}">${a}</text>`; });
   s += `<polygon points="${means.map((v, i) => P(i, v).join(",")).join(" ")}" fill="none" stroke="${MUTE}" stroke-dasharray="4 3"/>`;
-  s += `<polygon points="${vals.map((v, i) => P(i, v).join(",")).join(" ")}" fill="rgba(95,179,196,.22)" stroke="${ACC}" stroke-width="1.6"/>`;
+  s += `<polygon points="${vals.map((v, i) => P(i, v).join(",")).join(" ")}" fill="rgba(30,107,82,.12)" stroke="${ACC}" stroke-width="1.6"/>`;
   vals.forEach((v, i) => { const [x, y] = P(i, v); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${ACC}"/>`; });
   return s + `</svg>`;
 }
@@ -338,13 +340,13 @@ function agentDetail(x) {
   const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
   const nz = (k) => AG.map(a => Number.isNaN(a[k]) ? 0 : a[k]);
   const groups = [
-    grp("Anticipation", "#5fb3c4", [card("Precision of early actions", Number.isNaN(x.precision) ? 0 : x.precision, Number.isNaN(x.precision) ? "–" : fmt.pct(x.precision), nz("precision"), true),
+    grp("Anticipation", "#161616", [card("Precision of early actions", Number.isNaN(x.precision) ? 0 : x.precision, Number.isNaN(x.precision) ? "–" : fmt.pct(x.precision), nz("precision"), true),
       card("Guess share", Number.isNaN(x.guess) ? 0 : x.guess, Number.isNaN(x.guess) ? "–" : fmt.pct(x.guess), nz("guess"), false)]),
-    grp("Restraint", "#d9a441", [card("Action precision", x.actPrecision, fmt.pct(x.actPrecision), all("actPrecision"), true),
+    grp("Restraint", "#161616", [card("Action precision", x.actPrecision, fmt.pct(x.actPrecision), all("actPrecision"), true),
       card("Stale actions / ep", x.stale, fmt.f2(x.stale), all("stale"), false)]),
-    grp("Interaction", "#a78bfa", [card("Questions / ep", x.asks, fmt.f2(x.asks), all("asks"), null),
+    grp("Interaction", "#161616", [card("Questions / ep", x.asks, fmt.f2(x.asks), all("asks"), null),
       card("Questions confirmed", Number.isNaN(x.askHit) ? 0 : x.askHit, Number.isNaN(x.askHit) ? "–" : fmt.pct(x.askHit), nz("askHit"), true)]),
-    grp("Completion", "#4fbf8f", [card("Needs handled by deadline", x.completion, fmt.pct(x.completion), all("completion"), true),
+    grp("Completion", "#161616", [card("Needs handled by deadline", x.completion, fmt.pct(x.completion), all("completion"), true),
       card("Missed needs / ep", x.missed, fmt.f2(x.missed), all("missed"), false)]),
   ].join("");
   const axes = Object.keys(x.cap), vals = axes.map(a => x.cap[a]), means = axes.map(a => mean(AG.map(b => b.cap[a])));
@@ -415,13 +417,13 @@ function questionSvg(r) {
   const ans = r.answers[q], conf = r.confidence[q];
   let s = `<svg viewBox="0 0 400 190" width="100%"><text x="0" y="12" font-size="11.5" fill="${MUTE}">Question ${q + 1}: true answer ${"ABCD"[r.truth[q]]}, base model says ${"ABCD"[r.base[q]]}</text>`;
   for (let n = 0; n < r.N; n++) { const cx = 12 + (n % 10) * 26, cy = 36 + Math.floor(n / 10) * 30, rad = 3 + 7 * conf[n], ok = ans[n] === r.truth[q];
-    s += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${ok ? ACC : "none"}" stroke="${ok ? ACC : "#e07a6a"}" stroke-width="1.4"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${ok ? ACC : "none"}" stroke="${ok ? ACC : "#b03a2e"}" stroke-width="1.4"/>`;
     if (r.expert[q][n]) s += `<circle cx="${cx}" cy="${cy}" r="${rad + 3}" fill="none" stroke="${MUTE}"/>`; }
   const sh = [0, 0, 0, 0]; ans.forEach(a => sh[a] += 1 / r.N);
   s += `<text x="276" y="36" font-size="10.5" fill="${FAINT}">share: actual / predicted</text>`;
   sh.forEach((v, k) => { const y = 60 + k * 26;
     s += `<text x="276" y="${y}" font-size="12" fill="${k === r.truth[q] ? INK : MUTE}" font-weight="${k === r.truth[q] ? 700 : 400}">${"ABCD"[k]}</text>`;
-    s += `<rect x="292" y="${y - 10}" width="${Math.max(1, 66 * v)}" height="6" fill="${k === r.base[q] && k !== r.truth[q] ? "#e07a6a" : ACC}"/><rect x="292" y="${y - 2}" width="${Math.max(1, 66 * r.metaMean[q][k])}" height="4" fill="#4b5260"/>`;
+    s += `<rect x="292" y="${y - 10}" width="${Math.max(1, 66 * v)}" height="6" fill="${k === r.base[q] && k !== r.truth[q] ? "#b03a2e" : ACC}"/><rect x="292" y="${y - 2}" width="${Math.max(1, 66 * r.metaMean[q][k])}" height="4" fill="#bdbdb5"/>`;
     s += `<text x="398" y="${y}" font-size="11" fill="${MUTE}" text-anchor="end">${Math.round(100 * v)}%</text>`; });
   return s + `</svg>`;
 }
@@ -443,10 +445,10 @@ function crowdDetail(x) {
     card("Metacognitive AUROC", x.meta_auroc, fmt.f2(x.meta_auroc), all("meta_auroc"), true), card("Error correlation", x.error_corr, fmt.f2(x.error_corr), all("error_corr"), false)].join("");
   const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
   const groups = [
-    grp("Aggregation", "#5fb3c4", [card("Confidence-weighted", x.confidence_weighted, fmt.f3(x.confidence_weighted), all("confidence_weighted"), true), card("Surprisingly popular", x.surprisingly_popular, fmt.f3(x.surprisingly_popular), all("surprisingly_popular"), true)]),
-    grp("Independence", "#d9a441", [card("Single persona accuracy", x.single, fmt.f3(x.single), all("single"), true), card("Mean agreement", x.agreement, fmt.f2(x.agreement), all("agreement"), null)]),
-    grp("Label-free signals", "#a78bfa", [card("Answer homogeneity", x.answer_homogeneity, fmt.f2(x.answer_homogeneity), all("answer_homogeneity"), false), card("Surprise", x.surprise, fmt.f3(x.surprise), all("surprise"), null)]),
-    grp("Abstention", "#4fbf8f", [card("Error at 50% coverage", x.risk_coverage[4][1], fmt.pct(x.risk_coverage[4][1]), CR.map(c => c.risk_coverage[4][1]), false), card("Error at full coverage", x.risk_coverage[9][1], fmt.pct(x.risk_coverage[9][1]), CR.map(c => c.risk_coverage[9][1]), false)]),
+    grp("Aggregation", "#161616", [card("Confidence-weighted", x.confidence_weighted, fmt.f3(x.confidence_weighted), all("confidence_weighted"), true), card("Surprisingly popular", x.surprisingly_popular, fmt.f3(x.surprisingly_popular), all("surprisingly_popular"), true)]),
+    grp("Independence", "#161616", [card("Single persona accuracy", x.single, fmt.f3(x.single), all("single"), true), card("Mean agreement", x.agreement, fmt.f2(x.agreement), all("agreement"), null)]),
+    grp("Label-free signals", "#161616", [card("Answer homogeneity", x.answer_homogeneity, fmt.f2(x.answer_homogeneity), all("answer_homogeneity"), false), card("Surprise", x.surprise, fmt.f3(x.surprise), all("surprise"), null)]),
+    grp("Abstention", "#161616", [card("Error at 50% coverage", x.risk_coverage[4][1], fmt.pct(x.risk_coverage[4][1]), CR.map(c => c.risk_coverage[4][1]), false), card("Error at full coverage", x.risk_coverage[9][1], fmt.pct(x.risk_coverage[9][1]), CR.map(c => c.risk_coverage[9][1]), false)]),
   ].join("");
   const axes = ["Majority", "Conf.-weighted", "Surpr. popular", "Independence", "Metacognition", "No false consensus"];
   const v = (c) => [c.majority, c.confidence_weighted, c.surprisingly_popular, c.n_eff / 50, Math.max(0, 2 * (c.meta_auroc - 0.5)), 1 - c.consensus_errors];
