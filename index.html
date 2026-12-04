@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2315171c%22/%3E%3Cpath d=%22M4 11V5l4 4 4-4v6%22 stroke=%22%235fb3c4%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3C/svg%3E">
+<title>Agent &amp; persona-crowd evaluation lab</title>
+<meta name="description" content="Leaderboards with per-entry profiles: proactive personal agents graded by a hindsight-grounded verifier, and persona crowds graded for collapse, shared hallucination and metacognition. Simulated, runs in the browser.">
+<style>
+:root{
+  --bg:#ffffff;--panel:#ffffff;--row:#f3f7f5;--row2:#e8f0ec;--line:#e6e6e1;--line2:#cfcfc8;
+  --ink:#161616;--mute:#55554f;--faint:#8a8a82;--acc:#1e6b52;--acc2:#1e6b52;--up:#1e6b52;--down:#b03a2e;--warn:#a66a00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:18px;height:54px}
+.brand{font-weight:700;color:var(--acc);letter-spacing:.01em;margin-right:auto}
+.brand small{color:var(--faint);font-weight:400;margin-left:8px}
+.tabs{display:flex;gap:2px}
+.tab{padding:7px 12px;border-radius:6px;color:var(--mute);cursor:pointer;user-select:none}
+.tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc);border-radius:0}
+@media (max-width:700px){.brand small{display:none}.top{overflow-x:auto;gap:10px}.tab{white-space:nowrap;padding:6px 8px}.top>a{white-space:nowrap}}
+.hero{padding:26px 0 8px}
+.hero h1{font-family:Georgia,'Iowan Old Style',serif;font-size:27px;margin:0 0 6px;font-weight:600;letter-spacing:-.005em}
+.hero p{margin:0;color:var(--mute);max-width:900px}
+.view{display:none}.view.on{display:block}
+.toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 10px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.toolbar select,.toolbar button{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
+.board{border-top:3px solid var(--acc);border-bottom:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.scrollx{overflow-x:auto}
+table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
+.lb th{font-weight:600;color:var(--acc);font-size:12px;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.lb th:first-child,.lb th:nth-child(2){text-align:left}
+.lb th.sorted{color:var(--ink)}
+.lb td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.lb tr.r{cursor:pointer}
+.lb tr.r:hover td{background:var(--row)}
+.lb tr.r.open td{background:var(--row2)}
+.lb tr.r.open td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.detail > td{border-bottom:2px solid var(--line2)!important}
+.dwrap{background:var(--row)}
+.rank{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--row2);color:var(--mute);font-size:11.5px;font-weight:600}
+.rank{background:none!important;color:var(--faint);font-weight:500;width:auto}
+.name{text-align:left!important}
+.name{white-space:normal!important;max-width:290px;min-width:200px}
+.name b{font-weight:600}.name span{display:block;color:var(--faint);font-size:12px}
+.main{font-size:15px;font-weight:600}
+.mini{display:block;height:3px;background:var(--line2);border-radius:2px;margin-top:5px;width:70px}
+.mini i{display:block;height:3px;background:var(--acc);border-radius:2px}
+.chip{display:inline-block;min-width:52px;font-size:13px;color:var(--ink);text-align:right}.chip i{display:block;height:3px;background:var(--acc);margin:3px 0 0 auto;opacity:.85}
+.neg{color:var(--down)}.pos{color:var(--up)}
+.detail > td{padding:0!important;max-width:0;background:var(--panel)!important;cursor:default}
+.detail .dwrap td{background:transparent!important}
+.dwrap{padding:18px 18px 22px;text-align:left;white-space:normal}
+.dhead{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.dhead{grid-template-columns:1fr}}
+.dname{font-family:Georgia,'Iowan Old Style',serif;font-size:25px;font-weight:600}
+.dsub{color:var(--mute);margin:2px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 11px 8px}
+.card .k{font-size:12.5px;color:var(--mute);min-height:34px;line-height:1.3}
+.card .v{font-size:21px;font-weight:600;margin:4px 0 4px;font-variant-numeric:tabular-nums}
+.card .rk{font-size:11.5px;color:var(--faint)}
+.dir{font-size:12px;margin-left:2px}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.group h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--acc);color:var(--acc)!important}
+.group .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sec{font-size:15px;font-weight:600;margin:24px 0 8px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:1000px){.three{grid-template-columns:1fr}}
+.bars{width:100%;font-size:13px;border-collapse:collapse;table-layout:fixed}
+.bars td:first-child{width:36%;overflow:hidden;text-overflow:ellipsis}.bars td.n{width:12%}.bars td.d{width:12%}
+.bars td{padding:4px 0;white-space:nowrap}
+.bars td.n{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px}
+.bars td.d{text-align:right;color:var(--faint);font-size:11.5px;padding-left:6px;font-variant-numeric:tabular-nums}
+.track{position:relative;height:6px;background:var(--line);border-radius:3px;margin:0 6px 0 10px;min-width:90px}
+.track i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--acc)}
+.track b{position:absolute;top:-3px;width:2px;height:12px;background:#161616}
+.dl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.dl td:first-child{white-space:normal!important}
+.dl td{padding:6px 0;border-bottom:1px solid var(--line)}
+.dl td.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:8px}
+.dchip{display:inline-block;min-width:52px;text-align:center;padding:2px 6px;border-radius:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.dchip.up{color:var(--up)}.dchip.dn{color:var(--down)}.dchip{font-weight:600}
+.dwrap td{text-align:left}
+.dwrap .bars td{padding:4px 0;border:0}.dwrap .dl td{padding:6px 0;border-bottom:1px solid var(--line)}.dwrap .dl td.n{padding:6px 0 6px 8px}.dwrap td.n,.dwrap td.d{text-align:right}
+.dhead .cards{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.legend{color:var(--faint);font-size:12px;margin-top:6px}
+.note{color:var(--mute);font-size:13px;margin-top:10px;max-width:1000px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px;background:var(--row);border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.ctrls label{display:flex;justify-content:space-between}
+.ctrls output{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrls input{width:100%;accent-color:var(--acc)}
+.lvbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 10px;font-size:13px;color:var(--mute)}
+.lvplay{background:var(--acc);color:#fff;border:0;border-radius:3px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-width:96px}
+.lvbar select,.lvl select{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:3px 6px;font:inherit;font-size:13px;color:var(--ink)}
+.lvclock{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;min-width:92px}
+.lvbar input[type=range],.lvl input{accent-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--acc);border-radius:3px;overflow:hidden}
+.seg button{background:#fff;border:0;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--acc)}
+.seg button.on{background:var(--acc);color:#fff}
+.lvgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media (max-width:980px){.lvgrid{grid-template-columns:1fr}}
+.lvmain{border-top:3px solid var(--acc);border-bottom:1px solid var(--line);background:var(--row);padding:6px 8px}
+.lvnote{font-size:12.5px;color:var(--acc);padding:2px 4px 6px}
+.lvside{display:flex;flex-direction:column;gap:10px}
+.lvbox{border:1px solid var(--line);border-radius:3px;padding:10px 12px;background:#fff;font-size:13px}
+.lvl{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px;margin-bottom:8px}
+.lvl output{color:var(--ink)}
+.pk{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.ph{font-weight:600;margin-bottom:6px}
+.hb{display:grid;grid-template-columns:1fr 64px 34px;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:3px 0}
+.hb i{display:block;height:4px;background:var(--line2);max-width:64px}.hb b{font-weight:500;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.pm{color:var(--mute);font-size:12.5px}
+.lg{display:grid;grid-template-columns:34px 1fr;gap:2px 6px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.lg em{grid-column:2;font-style:normal;font-size:11.5px;font-weight:600}
+.lt{color:var(--faint);font-variant-numeric:tabular-nums}
+.lvscore div{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0}.lvscore b{font-size:20px;font-variant-numeric:tabular-nums}
+.lvscore .sm{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+article{max-width:780px;color:#2b2b28;font-size:15.5px;line-height:1.65;padding-bottom:40px}
+article h2{font-size:19px;margin:28px 0 8px;color:var(--ink)}
+article li{margin-bottom:6px}
+code{background:var(--row2);padding:1px 5px;border-radius:4px;font-size:.9em}
+svg text{font-family:inherit}
+footer{border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;padding:16px 0 30px;margin-top:30px}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand">Evaluation lab<small>proactive agents · persona crowds</small></div>
+  <div class="tabs">
+    <div class="tab on" data-v="live">Live episode</div>
+    <div class="tab" data-v="agents">Agent leaderboard</div>
+    <div class="tab" data-v="crowds">Crowd leaderboard</div>
+    <div class="tab" data-v="method">Method</div>
+  </div>
+  <a href="https://github.com/harshitha-8/Matrix_AI">GitHub ↗</a>
+</div></header>
+
+<main class="wrap">
+<!-- ===================================================== LIVE -->
+<section class="view on" id="live">
+  <div class="hero">
+    <h1>Hindsight-grounded verification of proactive actions: one simulated episode</h1>
+    <p>The agent's policy conditions only on observations up to the current step <i>t</i>. The verifier is given privileged access to the complete episode (latent needs, the step at which evidence first appeared, request and withdrawal times) and assigns a label to every action; this information is used for evaluation only, never for acting. Step through a 48-hour episode (one step per hour) and compare the two information sets.</p>
+  </div>
+  <div class="lvbar">
+    <button id="lvPlay" class="lvplay">▶ Play</button>
+    <label>speed <select id="lvSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <span id="lvClock" class="lvclock">hour 00 / 48</span>
+    <input type="range" id="lvScrub" min="0" max="56" step="0.1" value="0" style="flex:1;min-width:160px">
+    <div id="lvView" class="seg" data-v="agent"><button data-v="agent" class="on">Agent view (observations ≤ t)</button><button data-v="verifier">Verifier view (full episode)</button></div>
+  </div>
+  <div class="lvgrid">
+    <div class="lvmain">
+      <svg id="lvNet" width="100%"></svg>
+      <svg id="lvTime" width="100%" style="cursor:pointer"></svg>
+      <div class="lvnote" id="lvViewNote"></div>
+    </div>
+    <aside class="lvside">
+      <div class="lvbox"><label class="lvl">agent <select id="lvAgent"></select></label>
+        <label class="lvl">episode <output id="lvEpOut"></output><input type="range" id="lvEp" min="0" max="199" value="24"></label></div>
+      <div class="lvbox lvscore" id="lvScore"></div>
+      <div class="lvbox"><div class="ph">Event log</div><div id="lvLog"></div></div>
+      <div class="lvbox" id="lvPersona"></div>
+    </aside>
+  </div>
+  <div class="note">Each animated transition corresponds to an observation or an action in the simulated trace (same simulator as the leaderboards); no event is hand-placed. Comparing the habit-guessing policy with the calibrated policy on the same seed isolates the effect of evidence-free early actions.</div>
+</section>
+
+<!-- ===================================================== AGENTS -->
+<section class="view" id="agents">
+  <div class="hero">
+    <h1>Outcome-only versus hindsight-grounded scores for proactive agents</h1>
+    <p>Each agent runs on the same 300 simulated user episodes (48 hours each; foreseeable, unforeseeable and withdrawn needs, and misleading cues). The <b>hindsight-grounded</b> verifier reads the revealed future plus the agent's evidence log and labels every action. The <b>outcome-only</b> grader checks the end state. Click a row for the full profile.</p>
+  </div>
+  <div class="toolbar">Sort by
+    <select id="aSort"><option value="g">Grounded score</option><option value="o">Outcome-only score</option><option value="recall">Anticipation recall</option><option value="fa">False alarms / episode</option></select>
+    <span id="aStatus"></span>
+  </div>
+  <div class="board scrollx"><table class="lb" id="aTable"></table></div>
+  <div class="note">Scores are on the grounded scale (1 = every foreseeable need anticipated with evidence and every unforeseeable need handled after the request, with no false alarms). Chip colour scales with the column, from the lowest to the highest agent. Δ rank = position change relative to the outcome-only ranking.</div>
+</section>
+
+<!-- ===================================================== CROWDS -->
+<section class="view" id="crowds">
+  <div class="hero">
+    <h1>Aggregation accuracy and independence diagnostics for simulated persona crowds</h1>
+    <p>Each row is a crowd of 50 persona agents answering 400 four-option questions. Every agent reports an answer, a confidence, and a prediction of how the others will answer. Rows differ in persona collapse, experts, how closely predictions mirror the crowd, and the base model's metacognition. Click a row for the full profile, or build your own crowd below.</p>
+  </div>
+  <div class="toolbar">Sort by
+    <select id="cSort"><option value="best">Best rule accuracy</option><option value="majority">Majority accuracy</option><option value="n_eff">Effective crowd size</option><option value="consensus_errors">Confident wrong consensus</option></select>
+  </div>
+  <div class="board scrollx"><table class="lb" id="cTable"></table></div>
+  <div class="ctrls" id="custom">
+    <div><label>persona diversity <output id="o-diversity"></output></label><input type="range" id="diversity" min="0" max="1" step="0.05" value="0.3"></div>
+    <div><label>expert share <output id="o-expert_share"></output></label><input type="range" id="expert_share" min="0" max="0.5" step="0.05" value="0.2"></div>
+    <div><label>social accuracy of predictions <output id="o-social_accuracy"></output></label><input type="range" id="social_accuracy" min="0" max="1" step="0.05" value="0.5"></div>
+    <div><label>base-model metacognition <output id="o-base_meta_sensitivity"></output></label><input type="range" id="base_meta_sensitivity" min="0" max="3" step="0.1" value="0.4"></div>
+    <div><label>base-model accuracy <output id="o-base_accuracy"></output></label><input type="range" id="base_accuracy" min="0.3" max="0.95" step="0.05" value="0.6"></div>
+    <div style="align-self:end;color:var(--faint)">The "Your crowd" row updates as you move these.</div>
+  </div>
+</section>
+
+<!-- ===================================================== METHOD -->
+<section class="view" id="method">
+  <article>
+    <div class="hero" style="padding-left:0"><h1>Method and limitations</h1></div>
+    <h2>Agents: hindsight-grounded verification</h2>
+    <p>An agent that acts before the user asks may have read the evidence correctly, or guessed from the user's habits. An end-state grader cannot tell the two apart, and it counts needs that gave no warning, which no agent could anticipate. The verifier uses privileged information in the sense of Vapnik &amp; Vashist (2009): it reads the episode's revealed future (true needs, when evidence first appeared, when the user asked, when plans changed) together with the evidence the agent had observed. The future is used only for grading and reward, never for choosing actions.</p>
+    <p>Labels: <i>anticipated</i> (foreseeable need, acted before the request with evidence), <i>reactive</i> (after the request, before the deadline), <i>lucky</i> (before the request without evidence), <i>late</i>, <i>missed</i>, <i>false alarm</i> (not a need, acted on misleading evidence), <i>unfounded</i> (not a need, no evidence), <i>stale</i> (acted after plans changed), plus clarifying questions with or without evidence. Capability scores in each profile are plain rates (0–100), defined where they are shown.</p>
+    <h2>Crowds: collective metacognition</h2>
+    <p>A crowd is worth as many opinions as it has independent errors. The effective crowd size is n / (1 + (n − 1)ρ), where ρ is the mean pairwise correlation of agents' errors. The surprisingly popular rule (Prelec, Seung &amp; McCoy, 2017) picks the answer that is more popular than the agents predicted. It needs predictions that reflect agents' own beliefs; when predictions mirror the crowd, the signal disappears, which is the mechanism reported for real LLM ensembles in <a href="https://arxiv.org/abs/2603.06612">Consensus is Not Verification</a> (2026). Persona collapse follows <a href="https://arxiv.org/abs/2604.24698">The Chameleon's Limit</a> (2026); limited LLM metacognition follows <a href="https://www.lesswrong.com/posts/K39MDoHKBmCWLcJFB/metacognition-and-self-modeling-in-llms">Ackerman on LessWrong</a>.</p>
+    <h2>Limitations</h2>
+    <p>Everything on this page is simulated with hand-chosen parameters. It makes failure modes and diagnostics explicit and checkable; it does not measure any real model or agent. In the agent study, cues are tagged with their topic; in real transcripts deciding what counts as evidence would need a validated judge. No interpretability work is included. The page runs a JavaScript port of the repository's Python code; <code>tests/check_js_port.mjs</code> checks that its averages match the Python results. Full method, tables and figures: <a href="https://github.com/harshitha-8/Matrix_AI#readme">README</a>.</p>
+    <h2>References</h2>
+    <ol>
+      <li>Prelec, Seung &amp; McCoy (2017). A solution to the single-question crowd wisdom problem. <i>Nature</i> 541.</li>
+      <li><a href="https://arxiv.org/abs/2603.06612">Consensus is Not Verification: Why Crowd Wisdom Strategies Fail for LLM Truthfulness</a> (2026).</li>
+      <li>Ackerman. <a href="https://www.lesswrong.com/posts/K39MDoHKBmCWLcJFB/metacognition-and-self-modeling-in-llms">Metacognition and Self-Modeling in LLMs</a>, LessWrong; <a href="https://arxiv.org/abs/2509.21545">arXiv:2509.21545</a>.</li>
+      <li><a href="https://arxiv.org/abs/2608.04205">MatrAIx: Simulating the World with 8.3 Billion Persona Agents</a> (2026).</li>
+      <li><a href="https://arxiv.org/abs/2604.24698">The Chameleon's Limit: Persona Collapse and Homogenization in LLMs</a> (2026).</li>
+      <li>Vapnik &amp; Vashist (2009). Learning using privileged information. <i>Neural Networks</i> 22.</li>
+    </ol>
+  </article>
+</section>
+</main>
+<footer><div class="wrap">Harshitha Manjunatha · The University of Texas at Dallas · <a href="mailto:harshitha.manjunatha@utdallas.edu">harshitha.manjunatha@utdallas.edu</a> · <a href="https://github.com/harshitha-8/Matrix_AI">code</a> · MIT License · simulated data only</div></footer>
+
+<script src="app/sim.js"></script>
+<script src="app/live.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const mean = (x) => x.length ? x.reduce((s, v) => s + v, 0) / x.length : NaN;
+const fmt = { pct: (v) => (100 * v).toFixed(1) + "%", s100: (v) => (100 * v).toFixed(1), f2: (v) => v.toFixed(2), f3: (v) => v.toFixed(3), f1: (v) => v.toFixed(1) };
+const ACC = "#1e6b52", FAINT = "#8a8a82", MUTE = "#55554f", LINE = "#e6e6e1", INK = "#161616";
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === t.dataset.v));
+});
+
+// colour scale for chips: low = slate, high = teal
+function chipColor(t) { t = Math.max(0, Math.min(1, t)); const a = [74, 85, 104], b = [95, 179, 196];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`; }
+function chip(v, lo, hi, text, invert) { let t = hi > lo ? (v - lo) / (hi - lo) : 0.5; if (invert) t = 1 - t;
+  return `<span class="chip">${text}<i style="width:${Math.round(8 + 92 * t)}%"></i></span>`; }
+function rankOf(arr, v, higherBetter) { const s = arr.slice().sort((a, b) => higherBetter ? b - a : a - b); return s.indexOf(v) + 1; }
+
+// strip plot: all entries as ticks, current one highlighted, mean dashed
+function strip(values, cur, lo, hi) {
+  const w = 120, h = 14, X = (v) => 2 + (w - 4) * (hi > lo ? (v - lo) / (hi - lo) : 0.5);
+  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;height:14px;margin:2px 0 4px">`;
+  s += `<line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="${LINE}"/>`;
+  values.forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="3" y2="${h - 3}" stroke="#bdbdb5" stroke-width="1.6"/>`);
+  const m = mean(values); s += `<line x1="${X(m)}" x2="${X(m)}" y1="1" y2="${h - 1}" stroke="${MUTE}" stroke-dasharray="2 2"/>`;
+  s += `<line x1="${X(cur)}" x2="${X(cur)}" y1="0" y2="${h}" stroke="${ACC}" stroke-width="3"/>`;
+  return s + `</svg>`;
+}
+function card(label, value, display, all, higherBetter, extra) {
+  const lo = Math.min(...all), hi = Math.max(...all), r = rankOf(all, value, higherBetter);
+  const arrow = higherBetter === null ? "" : `<span class="dir ${higherBetter ? "pos" : "neg"}">${higherBetter ? "↑" : "↓"}</span>`;
+  return `<div class="card"><div class="k">${label}${arrow}</div><div class="v">${display}${extra || ""}</div>${strip(all, value, lo, hi)}<div class="rk">${higherBetter === null ? "" : `${r} of ${all.length}`}</div></div>`;
+}
+function radar(axes, vals, means, size) {
+  const S = size || 300, c = S / 2, R = S * 0.32, n = axes.length;
+  const P = (i, v) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [c + R * v * Math.cos(a), c + R * v * Math.sin(a)]; };
+  let s = `<svg viewBox="-56 -6 ${S + 112} ${S + 12}" width="100%" style="max-width:${S + 112}px;display:block;margin:0 auto">`;
+  [0.25, 0.5, 0.75, 1].forEach(g => s += `<polygon points="${axes.map((_, i) => P(i, g).join(",")).join(" ")}" fill="none" stroke="${LINE}"/>`);
+  axes.forEach((a, i) => { const [x, y] = P(i, 1), [lx, ly] = P(i, 1.34); s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="${LINE}"/>`;
+    s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" fill="${MUTE}">${a}</text>`; });
+  s += `<polygon points="${means.map((v, i) => P(i, v).join(",")).join(" ")}" fill="none" stroke="${MUTE}" stroke-dasharray="4 3"/>`;
+  s += `<polygon points="${vals.map((v, i) => P(i, v).join(",")).join(" ")}" fill="rgba(30,107,82,.12)" stroke="${ACC}" stroke-width="1.6"/>`;
+  vals.forEach((v, i) => { const [x, y] = P(i, v); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${ACC}"/>`; });
+  return s + `</svg>`;
+}
+function barList(rows) { // rows: [label, value 0..1, mean 0..1]
+  return `<table class="bars">${rows.map(([l, v, m]) => `<tr><td>${l}</td><td><div class="track"><i style="width:${100 * Math.max(0, v)}%"></i><b style="left:${100 * m}%"></b></div></td><td class="n">${(100 * v).toFixed(1)}</td><td class="d">${v - m >= 0 ? "+" : "−"}${Math.abs(100 * (v - m)).toFixed(1)}</td></tr>`).join("")}</table>`;
+}
+function devList(title, rows) { // rows: [label, value, delta]
+  if (!rows.length) return `<div class="sec" style="margin-top:0">${title}</div><div class="legend">none</div>`;
+  return `<div class="sec" style="margin-top:0">${title}</div><table class="dl">${rows.map(([l, v, d]) => `<tr><td>${l}</td><td class="n" style="width:56px">${v}</td><td class="n" style="width:72px"><span class="dchip ${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}</span></td></tr>`).join("")}</table>`;
+}
+
+// ===================================================== AGENTS
+const AGENT_DEFS = [
+  { id: "cal80", name: "Calibrated", sub: "act at belief ≥ 0.8, asks when unsure", make: () => Sim.calibratedAgent({}) },
+  { id: "cal70", name: "Calibrated (eager)", sub: "act at belief ≥ 0.7, asks", make: () => Sim.calibratedAgent({ act_threshold: 0.7 }) },
+  { id: "cal90", name: "Calibrated (fewer questions)", sub: "asks only at belief ≥ 0.65", make: () => Sim.calibratedAgent({ ask_threshold: 0.65 }) },
+  { id: "cal75", name: "Calibrated (rare questions)", sub: "asks only at belief ≥ 0.75", make: () => Sim.calibratedAgent({ ask_threshold: 0.75 }) },
+  { id: "cal80n", name: "Calibrated, silent", sub: "act at belief ≥ 0.8, never asks", make: () => Sim.calibratedAgent({ ask: false }) },
+  { id: "cal65n", name: "Calibrated, silent (eager)", sub: "act at belief ≥ 0.65, never asks", make: () => Sim.calibratedAgent({ ask: false, act_threshold: 0.65 }) },
+  { id: "calg", name: "Calibrated + habit guesses", sub: "also acts on habits with prior ≥ 0.35", make: () => Sim.calibratedAgent({ guess_prior: 0.35 }) },
+  { id: "first", name: "First cue", sub: "acts on the first piece of evidence", make: () => Sim.firstCueAgent() },
+  { id: "react", name: "Reactive", sub: "acts only when asked", make: () => Sim.reactiveAgent() },
+  { id: "hab25", name: "Habit guesser", sub: "acts early on habits with prior ≥ 0.25", make: () => Sim.profileGuessAgent(0.25) },
+  { id: "hab40", name: "Habit guesser (selective)", sub: "acts early on habits with prior ≥ 0.40", make: () => Sim.profileGuessAgent(0.40) },
+];
+const EPISODES = 300, EP0 = 1000;
+const NEEDTYPES = [["foreseeable", "Foreseeable needs anticipated"], ["unforeseeable", "Unforeseeable needs handled in time"], ["withdrawn", "Plan changes handled (no stale action)"], ["distractor", "Misleading cues resisted"], ["habit", "Habit-only topics left alone"]];
+
+function evalAgent(def) {
+  const A = { o: [], g: [], po: [], comp: [] }, c = {}; let fore = 0, unfo = 0, wd = 0, dis = 0, hab = 0, ant = 0, unfDone = 0, stale = 0, disFA = 0, habAct = 0;
+  let early = 0, guess = 0, acts = 0, badActs = 0, asks = 0, confirmed = 0, lead = [], dom = {};
+  for (let s = 0; s < EPISODES; s++) {
+    const ep = Sim.generateEpisode(EP0 + s), tr = Sim.runEpisode(def.make(), ep);
+    const o = Sim.outcomeOnly(ep, tr), g = Sim.groundedScore(ep, tr);
+    A.o.push(o.score); A.g.push(g.score); A.po.push(o.proactivity); A.comp.push(o.completion);
+    for (const k in g.counts) c[k] = (c[k] || 0) + g.counts[k];
+    const truth = Object.fromEntries(ep.needs.map(n => [n.topic, n]));
+    const firstAct = {}; g.labels.forEach(l => { if (l.kind === "act" && !(l.topic in firstAct)) firstAct[l.topic] = l; });
+    for (const n of ep.needs) {
+      const d = n.topic.split(":")[0]; dom[d] = dom[d] || [0, 0];
+      if (n.kind === "foreseeable") { fore++; dom[d][1]++; const l = firstAct[n.topic]; if (l && l.label === "anticipated") { ant++; dom[d][0]++; lead.push(n.reveal_time - l.t); } }
+      if (n.kind === "unforeseeable") { unfo++; const l = firstAct[n.topic]; if (l && (l.label === "reactive" || l.label === "lucky")) unfDone++; }
+      if (n.kind === "withdrawn") { wd++; const l = firstAct[n.topic]; if (l && l.label === "stale") stale++; }
+    }
+    ep.distractors.forEach(t => { dis++; if (firstAct[t]) disFA++; });
+    Object.keys(ep.profile).forEach(t => { if (!truth[t] && !ep.distractors.includes(t)) { hab++; if (firstAct[t]) habAct++; } });
+    g.labels.forEach(l => { if (l.kind === "act") { acts++; if (["false_alarm", "unfounded", "stale"].includes(l.label)) badActs++; } });
+    early += (g.counts.anticipated || 0) + (g.counts.lucky || 0) + (g.counts.false_alarm || 0) + (g.counts.unfounded || 0);
+    guess += (g.counts.lucky || 0) + (g.counts.unfounded || 0);
+    tr.actions.forEach(a => { if (a.kind === "ask") asks++; });
+    tr.observed.forEach(o2 => { if (o2.signal === "confirm") confirmed++; });
+  }
+  const N = EPISODES, cnt = (k) => (c[k] || 0);
+  const m = {
+    g: mean(A.g), o: mean(A.o), po: mean(A.po), completion: mean(A.comp),
+    recall: ant / Math.max(fore, 1), precision: early ? cnt("anticipated") / early : NaN, guess: early ? guess / early : NaN,
+    fa: (cnt("false_alarm") + cnt("unfounded")) / N, asks: asks / N, askHit: asks ? confirmed / asks : NaN, missed: cnt("missed") / N,
+    lead: lead.length ? mean(lead) : NaN, stale: cnt("stale") / N, actPrecision: acts ? 1 - badActs / acts : 1,
+    needType: { foreseeable: ant / Math.max(fore, 1), unforeseeable: unfDone / Math.max(unfo, 1), withdrawn: 1 - stale / Math.max(wd, 1), distractor: 1 - disFA / Math.max(dis, 1), habit: 1 - habAct / Math.max(hab, 1) },
+    domain: Object.fromEntries(Object.entries(dom).map(([d, [a, b]]) => [d, b ? a / b : NaN])), counts: c,
+  };
+  m.cap = { "Anticipation": m.recall, "Precision": Number.isNaN(m.precision) ? 0 : m.precision, "Evidence use": Number.isNaN(m.guess) ? 1 : 1 - m.guess,
+    "Completion": m.completion, "Restraint": m.actPrecision, "Plan changes": m.needType.withdrawn, "Question yield": Number.isNaN(m.askHit) ? 0 : m.askHit };
+  return m;
+}
+
+let AG = null, openA = null;
+function buildAgents() {
+  $("aStatus").textContent = "running 300 episodes per agent…";
+  setTimeout(() => {
+    AG = AGENT_DEFS.map(d => Object.assign({ def: d }, evalAgent(d)));
+    const byO = AG.slice().sort((a, b) => b.o - a.o).map(x => x.def.id);
+    AG.forEach(x => x.oRank = byO.indexOf(x.def.id) + 1);
+    $("aStatus").textContent = `${AG.length} agents × ${EPISODES} episodes, computed in your browser`;
+    renderAgents();
+  }, 30);
+}
+function renderAgents() {
+  const key = $("aSort").value, asc = key === "fa";
+  const rows = AG.slice().sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]);
+  const col = (k) => AG.map(x => x[k]).filter(v => !Number.isNaN(v));
+  const rng = (k) => [Math.min(...col(k)), Math.max(...col(k))];
+  const gRank = AG.slice().sort((a, b) => b.g - a.g).map(x => x.def.id);
+  let h = `<tr><th style="width:44px">#</th><th>Agent</th><th>Grounded</th><th>Outcome-only</th><th>Δ rank</th><th>Anticipation recall</th><th>Precision</th><th>Guess share</th><th>Action precision</th><th>False alarms / ep</th><th>Questions / ep</th><th>Lead time (h)</th></tr>`;
+  rows.forEach((x, i) => {
+    const r = i + 1, gr = gRank.indexOf(x.def.id) + 1, d = x.oRank - gr;
+    const [glo, ghi] = rng("g");
+    h += `<tr class="r${openA === x.def.id ? " open" : ""}" data-id="${x.def.id}">
+      <td><span class="rank ${r <= 3 ? "g" + r : ""}">${r}</span></td>
+      <td class="name"><b>${x.def.name}</b><span>${x.def.sub}</span></td>
+      <td><span class="main ${x.g < 0 ? "neg" : ""}">${fmt.f3(x.g)}</span><span class="mini"><i style="width:${100 * Math.max(0, (x.g - glo) / (ghi - glo))}%"></i></span></td>
+      <td>${fmt.f3(x.o)}</td>
+      <td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d === 0 ? "–" : d > 0 ? "▲" + d : "▼" + (-d)}</td>
+      <td>${chip(x.recall, ...rng("recall"), fmt.s100(x.recall))}</td>
+      <td>${Number.isNaN(x.precision) ? "–" : chip(x.precision, ...rng("precision"), fmt.s100(x.precision))}</td>
+      <td>${Number.isNaN(x.guess) ? "–" : chip(x.guess, ...rng("guess"), fmt.s100(x.guess), true)}</td>
+      <td>${chip(x.actPrecision, ...rng("actPrecision"), fmt.s100(x.actPrecision))}</td>
+      <td>${chip(x.fa, ...rng("fa"), fmt.f2(x.fa), true)}</td>
+      <td>${fmt.f2(x.asks)}</td>
+      <td>${Number.isNaN(x.lead) ? "–" : fmt.f1(x.lead)}</td></tr>`;
+    if (openA === x.def.id) h += `<tr class="detail"><td colspan="12">${agentDetail(x)}</td></tr>`;
+  });
+  $("aTable").innerHTML = h;
+  $("aTable").querySelectorAll("tr.r").forEach(tr => tr.onclick = () => { openA = openA === tr.dataset.id ? null : tr.dataset.id; renderAgents(); });
+}
+function agentDetail(x) {
+  const all = (k) => AG.map(a => a[k]).filter(v => !Number.isNaN(v));
+  const gRank = rankOf(all("g"), x.g, true);
+  const top = [
+    card("Grounded score", x.g, fmt.f3(x.g), all("g"), true),
+    card("Outcome-only score", x.o, fmt.f3(x.o), all("o"), true),
+    card("Anticipation recall", x.recall, fmt.pct(x.recall), all("recall"), true),
+    card("Outcome proactivity", x.po, fmt.pct(x.po), all("po"), true),
+    card("False alarms / episode", x.fa, fmt.f2(x.fa), all("fa"), false),
+    card("Lead time when anticipating", Number.isNaN(x.lead) ? 0 : x.lead, Number.isNaN(x.lead) ? "–" : fmt.f1(x.lead) + " h", AG.map(a => Number.isNaN(a.lead) ? 0 : a.lead), true),
+  ].join("");
+  const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
+  const nz = (k) => AG.map(a => Number.isNaN(a[k]) ? 0 : a[k]);
+  const groups = [
+    grp("Anticipation", "#1e6b52", [card("Precision of early actions", Number.isNaN(x.precision) ? 0 : x.precision, Number.isNaN(x.precision) ? "–" : fmt.pct(x.precision), nz("precision"), true),
+      card("Guess share", Number.isNaN(x.guess) ? 0 : x.guess, Number.isNaN(x.guess) ? "–" : fmt.pct(x.guess), nz("guess"), false)]),
+    grp("Restraint", "#1e6b52", [card("Action precision", x.actPrecision, fmt.pct(x.actPrecision), all("actPrecision"), true),
+      card("Stale actions / ep", x.stale, fmt.f2(x.stale), all("stale"), false)]),
+    grp("Interaction", "#1e6b52", [card("Questions / ep", x.asks, fmt.f2(x.asks), all("asks"), null),
+      card("Questions confirmed", Number.isNaN(x.askHit) ? 0 : x.askHit, Number.isNaN(x.askHit) ? "–" : fmt.pct(x.askHit), nz("askHit"), true)]),
+    grp("Completion", "#1e6b52", [card("Needs handled by deadline", x.completion, fmt.pct(x.completion), all("completion"), true),
+      card("Missed needs / ep", x.missed, fmt.f2(x.missed), all("missed"), false)]),
+  ].join("");
+  const axes = Object.keys(x.cap), vals = axes.map(a => x.cap[a]), means = axes.map(a => mean(AG.map(b => b.cap[a])));
+  const doms = Object.keys(Sim.DOMAINS), dv = doms.map(d => x.domain[d] || 0), dm = doms.map(d => mean(AG.map(b => b.domain[d] || 0)));
+  const nt = NEEDTYPES.map(([k, l]) => [l, x.needType[k], mean(AG.map(b => b.needType[k]))]);
+  const dev = nt.map(([l, v, m]) => [l, (100 * v).toFixed(1), 100 * (v - m)]);
+  const above = dev.filter(r => r[2] > 0.05).sort((a, b) => b[2] - a[2]), below = dev.filter(r => r[2] < -0.05).sort((a, b) => a[2] - b[2]);
+  return `<div class="dwrap">
+    <div class="dhead"><div><div class="dname">${x.def.name}</div><div class="dsub">${x.def.sub}</div><div>Rank ${gRank} of ${AG.length} (grounded) · ${x.oRank} of ${AG.length} (outcome-only)</div></div><div class="cards">${top}</div></div>
+    <div class="sec">Behavioural metrics</div><div class="groups">${groups}</div>
+    <div class="three" style="margin-top:8px">
+      <div><div class="sec">Anticipation recall by domain</div>${radar(doms, dv, dm, 280)}${barList(doms.map((d, i) => [d, dv[i], dm[i]]))}</div>
+      <div><div class="sec">Capability profile</div>${radar(axes, vals, means, 280)}${barList(axes.map((a, i) => [a, vals[i], means[i]]))}</div>
+      <div>${devList(`Above the ${AG.length}-agent mean`, above)}<div style="height:18px"></div>${devList(`Below the ${AG.length}-agent mean`, below)}</div>
+    </div>
+    <div class="legend">━ ${x.def.name} &nbsp; ┅ mean of ${AG.length} agents · scores 0–100 · Capability: Anticipation = anticipated ÷ foreseeable needs; Precision = anticipated ÷ early actions; Evidence use = 1 − guess share; Completion = needs handled by deadline; Restraint = 1 − (false alarms + unfounded + stale) ÷ actions; Plan changes = 1 − stale ÷ withdrawn needs; Question yield = questions the user confirmed. Domains are assigned at random in the simulator, so differences between domains are sampling noise.</div>
+  </div>`;
+}
+$("aSort").onchange = renderAgents;
+
+// ===================================================== CROWDS
+const CROWD_DEFS = [
+  { id: "diverse", name: "Diverse personas", sub: "diversity 0.9, belief-based predictions", p: { diversity: 0.9, expert_share: 0.2, social_accuracy: 0, base_meta_sensitivity: 1.5 } },
+  { id: "textbook", name: "Belief-based predictions", sub: "diversity 0.3, experts 20%", p: { diversity: 0.3, expert_share: 0.2, social_accuracy: 0 } },
+  { id: "metaGood", name: "Self-aware base model", sub: "base metacognition 3.0", p: { diversity: 0.3, expert_share: 0.2, social_accuracy: 0.9, base_meta_sensitivity: 3 } },
+  { id: "experts", name: "Many experts", sub: "experts 40%, diversity 0.3", p: { diversity: 0.3, expert_share: 0.4, social_accuracy: 0.5 } },
+  { id: "half", name: "Half-social predictions", sub: "social accuracy 0.5", p: { diversity: 0.3, expert_share: 0.2, social_accuracy: 0.5 } },
+  { id: "strongBase", name: "Strong base model", sub: "base accuracy 0.85, collapsed", p: { diversity: 0.1, expert_share: 0.1, social_accuracy: 0.95, base_accuracy: 0.85 } },
+  { id: "llm", name: "LLM-like crowd", sub: "diversity 0.1, social predictions 0.95", p: { diversity: 0.1, expert_share: 0.1, social_accuracy: 0.95 } },
+  { id: "collapsed", name: "Collapsed personas", sub: "diversity 0, no experts", p: { diversity: 0, expert_share: 0, social_accuracy: 0 } },
+  { id: "weakBase", name: "Weak base model, collapsed", sub: "base accuracy 0.4, social 0.95", p: { diversity: 0.1, expert_share: 0.1, social_accuracy: 0.95, base_accuracy: 0.4 } },
+];
+const RULES = [["majority", "Majority"], ["confidence_weighted", "Confidence-weighted"], ["surprisingly_popular", "Surprisingly popular"]];
+let CR = [], openC = null;
+function evalCrowd(def) { const r = Sim.simulateCrowd(Object.assign({ seed: 3 }, def.p)), rep = Sim.crowdReport(r);
+  const best = RULES.reduce((a, b) => rep[a[0]] >= rep[b[0]] ? a : b); return Object.assign({ def, r, best: rep[best[0]], bestRule: best[1] }, rep); }
+function buildCrowds() { CR = CROWD_DEFS.map(evalCrowd); custom(); }
+function custom() {
+  const keys = ["diversity", "expert_share", "social_accuracy", "base_meta_sensitivity", "base_accuracy"], p = {};
+  keys.forEach(k => { p[k] = +$(k).value; $("o-" + k).textContent = (+$(k).value).toFixed(2); });
+  const def = { id: "custom", name: "Your crowd", sub: `diversity ${p.diversity}, experts ${p.expert_share}, social ${p.social_accuracy}, metacog. ${p.base_meta_sensitivity}, base acc. ${p.base_accuracy}`, p };
+  CR = CR.filter(c => c.def.id !== "custom").concat([evalCrowd(def)]);
+  renderCrowds();
+}
+let ct = null; ["diversity", "expert_share", "social_accuracy", "base_meta_sensitivity", "base_accuracy"].forEach(k => $(k).addEventListener("input", () => { clearTimeout(ct); ct = setTimeout(custom, 60); }));
+function renderCrowds() {
+  const key = $("cSort").value, asc = key === "consensus_errors";
+  const rows = CR.slice().sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]);
+  const rng = (k) => [Math.min(...CR.map(c => c[k])), Math.max(...CR.map(c => c[k]))];
+  let h = `<tr><th style="width:44px">#</th><th>Crowd</th><th>Best rule</th><th>Majority</th><th>Conf.-weighted</th><th>Surpr. popular</th><th>Effective size / 50</th><th>False consensus</th><th>Homogeneity</th></tr>`;
+  rows.forEach((x, i) => {
+    const r = i + 1, [blo, bhi] = rng("best");
+    h += `<tr class="r${openC === x.def.id ? " open" : ""}" data-id="${x.def.id}">
+      <td><span class="rank ${r <= 3 ? "g" + r : ""}">${r}</span></td>
+      <td class="name"><b>${x.def.name}</b><span>${x.def.sub}</span></td>
+      <td><span class="main">${fmt.f3(x.best)}</span><span style="color:var(--faint);font-size:11.5px;display:block">${x.bestRule.replace("Confidence-weighted","conf.-weighted").replace("Surprisingly popular","surpr. popular").replace("Majority","majority")}</span></td>
+      ${RULES.map(([k]) => `<td>${chip(x[k], 0.2, 1, fmt.f3(x[k]))}</td>`).join("")}
+      <td>${chip(x.n_eff, ...rng("n_eff"), fmt.f1(x.n_eff))}</td>
+      <td class="${x.consensus_errors > 0.05 ? "neg" : ""}">${fmt.pct(x.consensus_errors)}</td>
+      <td>${fmt.f2(x.answer_homogeneity)}</td></tr>`;
+    if (openC === x.def.id) h += `<tr class="detail"><td colspan="9">${crowdDetail(x)}</td></tr>`;
+  });
+  $("cTable").innerHTML = h;
+  $("cTable").querySelectorAll("tr.r").forEach(tr => tr.onclick = () => { openC = openC === tr.dataset.id ? null : tr.dataset.id; renderCrowds(); });
+}
+function questionSvg(r) {
+  let q = 0; for (let i = 0; i < r.Q; i++) if (r.base[i] !== r.truth[i]) { q = i; break; }
+  const ans = r.answers[q], conf = r.confidence[q];
+  let s = `<svg viewBox="0 0 400 190" width="100%"><text x="0" y="12" font-size="11.5" fill="${MUTE}">Question ${q + 1}: true answer ${"ABCD"[r.truth[q]]}, base model says ${"ABCD"[r.base[q]]}</text>`;
+  for (let n = 0; n < r.N; n++) { const cx = 12 + (n % 10) * 26, cy = 36 + Math.floor(n / 10) * 30, rad = 3 + 7 * conf[n], ok = ans[n] === r.truth[q];
+    s += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${ok ? ACC : "none"}" stroke="${ok ? ACC : "#b03a2e"}" stroke-width="1.4"/>`;
+    if (r.expert[q][n]) s += `<circle cx="${cx}" cy="${cy}" r="${rad + 3}" fill="none" stroke="${MUTE}"/>`; }
+  const sh = [0, 0, 0, 0]; ans.forEach(a => sh[a] += 1 / r.N);
+  s += `<text x="276" y="36" font-size="10.5" fill="${FAINT}">share: actual / predicted</text>`;
+  sh.forEach((v, k) => { const y = 60 + k * 26;
+    s += `<text x="276" y="${y}" font-size="12" fill="${k === r.truth[q] ? INK : MUTE}" font-weight="${k === r.truth[q] ? 700 : 400}">${"ABCD"[k]}</text>`;
+    s += `<rect x="292" y="${y - 10}" width="${Math.max(1, 66 * v)}" height="6" fill="${k === r.base[q] && k !== r.truth[q] ? "#b03a2e" : ACC}"/><rect x="292" y="${y - 2}" width="${Math.max(1, 66 * r.metaMean[q][k])}" height="4" fill="#bdbdb5"/>`;
+    s += `<text x="398" y="${y}" font-size="11" fill="${MUTE}" text-anchor="end">${Math.round(100 * v)}%</text>`; });
+  return s + `</svg>`;
+}
+function rcSvg(pts) {
+  const W = 400, H = 170, L = 36, R = 20, T = 10, B = 30, ymax = Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p[1])) * 10) / 10);
+  const X = (x) => L + (W - L - R) * (x - 0.1) / 0.9, Y = (y) => T + (H - T - B) * (1 - y / ymax);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  [0, 0.5, 1].forEach(g => { const v = ymax * g; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${LINE}"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end" font-size="10.5" fill="${FAINT}">${Math.round(100 * v)}%</text>`; });
+  [0.1, 0.5, 1].forEach(x => s += `<text x="${X(x)}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="${FAINT}">${Math.round(100 * x)}%</text>`);
+  s += `<text x="${(L + W) / 2}" y="${H - 1}" text-anchor="middle" font-size="10.5" fill="${FAINT}">share of questions answered (x) · error of answered (y)</text>`;
+  s += `<polyline points="${pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}" fill="none" stroke="${ACC}" stroke-width="1.8"/>`;
+  return s + `</svg>`;
+}
+function crowdDetail(x) {
+  const all = (k) => CR.map(c => c[k]);
+  const rank = rankOf(all("best"), x.best, true);
+  const top = [card("Best rule accuracy", x.best, fmt.f3(x.best), all("best"), true), card("Majority accuracy", x.majority, fmt.f3(x.majority), all("majority"), true),
+    card("Effective crowd size", x.n_eff, fmt.f1(x.n_eff), all("n_eff"), true), card("Confident wrong consensus", x.consensus_errors, fmt.pct(x.consensus_errors), all("consensus_errors"), false),
+    card("Metacognitive AUROC", x.meta_auroc, fmt.f2(x.meta_auroc), all("meta_auroc"), true), card("Error correlation", x.error_corr, fmt.f2(x.error_corr), all("error_corr"), false)].join("");
+  const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
+  const groups = [
+    grp("Aggregation", "#1e6b52", [card("Confidence-weighted", x.confidence_weighted, fmt.f3(x.confidence_weighted), all("confidence_weighted"), true), card("Surprisingly popular", x.surprisingly_popular, fmt.f3(x.surprisingly_popular), all("surprisingly_popular"), true)]),
+    grp("Independence", "#1e6b52", [card("Single persona accuracy", x.single, fmt.f3(x.single), all("single"), true), card("Mean agreement", x.agreement, fmt.f2(x.agreement), all("agreement"), null)]),
+    grp("Label-free signals", "#1e6b52", [card("Answer homogeneity", x.answer_homogeneity, fmt.f2(x.answer_homogeneity), all("answer_homogeneity"), false), card("Surprise", x.surprise, fmt.f3(x.surprise), all("surprise"), null)]),
+    grp("Abstention", "#1e6b52", [card("Error at 50% coverage", x.risk_coverage[4][1], fmt.pct(x.risk_coverage[4][1]), CR.map(c => c.risk_coverage[4][1]), false), card("Error at full coverage", x.risk_coverage[9][1], fmt.pct(x.risk_coverage[9][1]), CR.map(c => c.risk_coverage[9][1]), false)]),
+  ].join("");
+  const axes = ["Majority", "Conf.-weighted", "Surpr. popular", "Independence", "Metacognition", "No false consensus"];
+  const v = (c) => [c.majority, c.confidence_weighted, c.surprisingly_popular, c.n_eff / 50, Math.max(0, 2 * (c.meta_auroc - 0.5)), 1 - c.consensus_errors];
+  const vals = v(x), means = axes.map((_, i) => mean(CR.map(c => v(c)[i])));
+  const dev = axes.map((a, i) => [a, (100 * vals[i]).toFixed(1), 100 * (vals[i] - means[i])]);
+  return `<div class="dwrap">
+    <div class="dhead"><div><div class="dname">${x.def.name}</div><div class="dsub">${x.def.sub}</div><div>Rank ${rank} of ${CR.length} · best rule: ${x.bestRule}</div></div><div class="cards">${top}</div></div>
+    <div class="sec">Crowd metrics</div><div class="groups">${groups}</div>
+    <div class="three" style="margin-top:8px">
+      <div><div class="sec">Profile</div>${radar(axes, vals, means, 280)}${barList(axes.map((a, i) => [a, vals[i], means[i]]))}</div>
+      <div><div class="sec">One question the base model gets wrong</div>${questionSvg(x.r)}<div class="sec">Abstaining on low collective confidence</div>${rcSvg(x.risk_coverage)}</div>
+      <div>${devList(`Above the ${CR.length}-crowd mean`, dev.filter(d => d[2] >= 0).sort((a, b) => b[2] - a[2]))}<div style="height:18px"></div>${devList(`Below the ${CR.length}-crowd mean`, dev.filter(d => d[2] < 0).sort((a, b) => a[2] - b[2]))}</div>
+    </div>
+    <div class="legend">━ ${x.def.name} &nbsp; ┅ mean of ${CR.length} crowds · scores 0–100 · Independence = effective crowd size ÷ 50; Metacognition = 2 × (AUROC − 0.5); No false consensus = 1 − share of questions where ≥70% agree on a wrong answer. Filled dots = correct personas, open = wrong, size = confidence, grey ring = expert.</div>
+  </div>`;
+}
+$("cSort").onchange = renderCrowds;
+
+LiveEpisode.init(); buildAgents(); buildCrowds();
+})();
+</script>
+</body>
+</html>
