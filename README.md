@@ -2,6 +2,10 @@
 
 Harshitha Manjunatha · PhD Candidate, Computer Engineering, The University of Texas at Dallas
 
+**▶ Live interactive lab: https://harshitha-8.github.io/Matrix_AI/** (runs in the browser, no install)
+
+[![Interactive lab](docs/app/screenshot.png)](https://harshitha-8.github.io/Matrix_AI/)
+
 Two small, tested design studies on evaluation for personal agents and simulated persona populations:
 
 1. **[Hindsight-grounded verification](#part-1-hindsight-grounded-verification-for-proactive-agents).** Was it anticipation or a lucky guess? A verifier that uses the *revealed future* of a simulated episode to grade whether an agent's early actions were backed by evidence it had actually seen.
@@ -14,7 +18,10 @@ pip install numpy matplotlib pytest
 python -m pytest -q                     # 21 passed
 python experiments/run_all.py           # Part 1 (~15 s)
 python experiments/run_collective.py    # Part 2 (~3 s)
+node tests/check_js_port.mjs            # checks the web app's simulator against the Python results
 ```
+
+The web app (`docs/index.html`, `docs/app/sim.js`) is a JavaScript port of both Python packages, so anyone can move the sliders and watch the metrics change. The port uses a different random number generator, so individual draws differ; `tests/check_js_port.mjs` checks that its averages match the Python results (50 checks, all within sampling tolerance).
 
 ---
 
