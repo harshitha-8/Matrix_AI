@@ -334,6 +334,7 @@
 
   const api = { makeRng, CROWD_DEFAULTS, simulateCrowd, aggregators, accuracyOf, errorCorrelation, effectiveCrowdSize,
     metacognitiveAuroc, crowdReport, DOMAINS, TOPICS, WORLD_DEFAULTS, generateEpisode, userAnswer, AGENTS, calibratedAgent,
-    runEpisode, labelActions, outcomeOnly, groundedScore, CREDIT, PENALTY, mean };
+    runEpisode, labelActions, outcomeOnly, groundedScore, CREDIT, PENALTY, mean,
+    reactiveAgent, profileGuessAgent, firstCueAgent };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sim = api;
 })(typeof window !== "undefined" ? window : globalThis);

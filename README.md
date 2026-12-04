@@ -7,9 +7,11 @@
 
 Harshitha Manjunatha · The University of Texas at Dallas
 
-**[Interactive research note](https://harshitha-8.github.io/Matrix_AI/)** · [Results](results/) · [Citation](#citation)
+**[Interactive leaderboards](https://harshitha-8.github.io/Matrix_AI/)** · [Results](results/) · [Citation](#citation)
 
-[![Interactive research note](docs/app/screenshot.png)](https://harshitha-8.github.io/Matrix_AI/)
+[![Interactive leaderboards](docs/app/screenshot.png)](https://harshitha-8.github.io/Matrix_AI/)
+
+The web page has two leaderboards (11 agents, 10 persona crowds plus one you configure). Clicking a row opens its full profile: metric cards with rank and the distribution across all entries, grouped behavioural metrics, radar and bar profiles against the mean, and where the entry sits above or below the mean.
 
 Two small, tested design studies on evaluation for personal agents and simulated persona populations:
 
