@@ -1,10 +1,15 @@
-# Evaluating Personal Agents and Persona Crowds: Two Prototypes
+# Evaluating Personal Agents and Persona Crowds
 
-Harshitha Manjunatha · PhD Candidate, Computer Engineering, The University of Texas at Dallas
+[![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-222)](https://harshitha-8.github.io/Matrix_AI/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-222)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/tests-21%20passing-222)](tests/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-222)](LICENSE)
 
-**▶ Live interactive lab: https://harshitha-8.github.io/Matrix_AI/** (runs in the browser, no install)
+Harshitha Manjunatha · The University of Texas at Dallas
 
-[![Interactive lab](docs/app/screenshot.png)](https://harshitha-8.github.io/Matrix_AI/)
+**[Interactive research note](https://harshitha-8.github.io/Matrix_AI/)** · [Results](results/) · [Citation](#citation)
+
+[![Interactive research note](docs/app/screenshot.png)](https://harshitha-8.github.io/Matrix_AI/)
 
 Two small, tested design studies on evaluation for personal agents and simulated persona populations:
 
@@ -204,6 +209,18 @@ Answer homogeneity is a usable warning sign for persona collapse without any lab
 
 * TePD: Temporal Privileged Distillation for Amodal Counting Under Structured Occlusion. WiML @ NeurIPS 2026. [code](https://github.com/harshitha-8/WIML_NeurIPS2026)
 * Learning Object Permanence from Natural Revealing Events. DevAI @ NeurIPS 2026. [code](https://github.com/harshitha-8/DEV-AI_2026)
+
+## Citation
+
+```bibtex
+@misc{manjunatha2026personacrowds,
+  title  = {When Can a Crowd of Persona Agents Be Trusted, and Was That Proactive Action a Guess?},
+  author = {Manjunatha, Harshitha},
+  year   = {2026},
+  howpublished = {\url{https://github.com/harshitha-8/Matrix_AI}},
+  note   = {Interim research note with simulation code}
+}
+```
 
 ## License
 
