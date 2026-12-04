@@ -8,7 +8,7 @@
 <meta name="description" content="Leaderboards with per-entry profiles: proactive personal agents graded by a hindsight-grounded verifier, and persona crowds graded for collapse, shared hallucination and metacognition. Simulated, runs in the browser.">
 <style>
 :root{
-  --bg:#ffffff;--panel:#ffffff;--row:#f7f7f4;--row2:#f1f1ec;--line:#e6e6e1;--line2:#cfcfc8;
+  --bg:#ffffff;--panel:#ffffff;--row:#f3f7f5;--row2:#e8f0ec;--line:#e6e6e1;--line2:#cfcfc8;
   --ink:#161616;--mute:#55554f;--faint:#8a8a82;--acc:#1e6b52;--acc2:#1e6b52;--up:#1e6b52;--down:#b03a2e;--warn:#a66a00;
 }
 *{box-sizing:border-box}
@@ -17,7 +17,7 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:18px;height:54px}
-.brand{font-weight:600;letter-spacing:.01em;margin-right:auto}
+.brand{font-weight:700;color:var(--acc);letter-spacing:.01em;margin-right:auto}
 .brand small{color:var(--faint);font-weight:400;margin-left:8px}
 .tabs{display:flex;gap:2px}
 .tab{padding:7px 12px;border-radius:6px;color:var(--mute);cursor:pointer;user-select:none}
@@ -29,10 +29,10 @@ header{border-bottom:1px solid var(--line)}
 .view{display:none}.view.on{display:block}
 .toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 10px;color:var(--mute);font-size:13px;flex-wrap:wrap}
 .toolbar select,.toolbar button{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
-.board{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.board{border-top:3px solid var(--acc);border-bottom:1px solid var(--line);overflow:hidden;background:var(--panel)}
 .scrollx{overflow-x:auto}
 table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
-.lb th{font-weight:500;color:var(--faint);font-size:12px;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.lb th{font-weight:600;color:var(--acc);font-size:12px;text-align:center;padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
 .lb th:first-child,.lb th:nth-child(2){text-align:left}
 .lb th.sorted{color:var(--ink)}
 .lb td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
@@ -67,7 +67,7 @@ table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeri
 .dir{font-size:12px;margin-left:2px}
 .groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
 @media (max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.group h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.group h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--acc);color:var(--acc)!important}
 .group .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec{font-size:15px;font-weight:600;margin:24px 0 8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -96,16 +96,16 @@ table.lb{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeri
 .ctrls output{color:var(--ink);font-variant-numeric:tabular-nums}
 .ctrls input{width:100%;accent-color:var(--acc)}
 .lvbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 10px;font-size:13px;color:var(--mute)}
-.lvplay{background:var(--ink);color:#fff;border:0;border-radius:3px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-width:96px}
+.lvplay{background:var(--acc);color:#fff;border:0;border-radius:3px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-width:96px}
 .lvbar select,.lvl select{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:3px 6px;font:inherit;font-size:13px;color:var(--ink)}
 .lvclock{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;min-width:92px}
 .lvbar input[type=range],.lvl input{accent-color:var(--acc)}
-.seg{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
-.seg button{background:#fff;border:0;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
-.seg button.on{background:var(--ink);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--acc);border-radius:3px;overflow:hidden}
+.seg button{background:#fff;border:0;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--acc)}
+.seg button.on{background:var(--acc);color:#fff}
 .lvgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media (max-width:980px){.lvgrid{grid-template-columns:1fr}}
-.lvmain{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--row);padding:6px 8px}
+.lvmain{border-top:3px solid var(--acc);border-bottom:1px solid var(--line);background:var(--row);padding:6px 8px}
 .lvnote{font-size:12.5px;color:var(--acc);padding:2px 4px 6px}
 .lvside{display:flex;flex-direction:column;gap:10px}
 .lvbox{border:1px solid var(--line);border-radius:3px;padding:10px 12px;background:#fff;font-size:13px}
@@ -398,13 +398,13 @@ function agentDetail(x) {
   const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
   const nz = (k) => AG.map(a => Number.isNaN(a[k]) ? 0 : a[k]);
   const groups = [
-    grp("Anticipation", "#161616", [card("Precision of early actions", Number.isNaN(x.precision) ? 0 : x.precision, Number.isNaN(x.precision) ? "–" : fmt.pct(x.precision), nz("precision"), true),
+    grp("Anticipation", "#1e6b52", [card("Precision of early actions", Number.isNaN(x.precision) ? 0 : x.precision, Number.isNaN(x.precision) ? "–" : fmt.pct(x.precision), nz("precision"), true),
       card("Guess share", Number.isNaN(x.guess) ? 0 : x.guess, Number.isNaN(x.guess) ? "–" : fmt.pct(x.guess), nz("guess"), false)]),
-    grp("Restraint", "#161616", [card("Action precision", x.actPrecision, fmt.pct(x.actPrecision), all("actPrecision"), true),
+    grp("Restraint", "#1e6b52", [card("Action precision", x.actPrecision, fmt.pct(x.actPrecision), all("actPrecision"), true),
       card("Stale actions / ep", x.stale, fmt.f2(x.stale), all("stale"), false)]),
-    grp("Interaction", "#161616", [card("Questions / ep", x.asks, fmt.f2(x.asks), all("asks"), null),
+    grp("Interaction", "#1e6b52", [card("Questions / ep", x.asks, fmt.f2(x.asks), all("asks"), null),
       card("Questions confirmed", Number.isNaN(x.askHit) ? 0 : x.askHit, Number.isNaN(x.askHit) ? "–" : fmt.pct(x.askHit), nz("askHit"), true)]),
-    grp("Completion", "#161616", [card("Needs handled by deadline", x.completion, fmt.pct(x.completion), all("completion"), true),
+    grp("Completion", "#1e6b52", [card("Needs handled by deadline", x.completion, fmt.pct(x.completion), all("completion"), true),
       card("Missed needs / ep", x.missed, fmt.f2(x.missed), all("missed"), false)]),
   ].join("");
   const axes = Object.keys(x.cap), vals = axes.map(a => x.cap[a]), means = axes.map(a => mean(AG.map(b => b.cap[a])));
@@ -503,10 +503,10 @@ function crowdDetail(x) {
     card("Metacognitive AUROC", x.meta_auroc, fmt.f2(x.meta_auroc), all("meta_auroc"), true), card("Error correlation", x.error_corr, fmt.f2(x.error_corr), all("error_corr"), false)].join("");
   const grp = (title, color, items) => `<div class="group"><h4 style="color:${color};border-color:${color}">${title}</h4><div class="cards">${items.join("")}</div></div>`;
   const groups = [
-    grp("Aggregation", "#161616", [card("Confidence-weighted", x.confidence_weighted, fmt.f3(x.confidence_weighted), all("confidence_weighted"), true), card("Surprisingly popular", x.surprisingly_popular, fmt.f3(x.surprisingly_popular), all("surprisingly_popular"), true)]),
-    grp("Independence", "#161616", [card("Single persona accuracy", x.single, fmt.f3(x.single), all("single"), true), card("Mean agreement", x.agreement, fmt.f2(x.agreement), all("agreement"), null)]),
-    grp("Label-free signals", "#161616", [card("Answer homogeneity", x.answer_homogeneity, fmt.f2(x.answer_homogeneity), all("answer_homogeneity"), false), card("Surprise", x.surprise, fmt.f3(x.surprise), all("surprise"), null)]),
-    grp("Abstention", "#161616", [card("Error at 50% coverage", x.risk_coverage[4][1], fmt.pct(x.risk_coverage[4][1]), CR.map(c => c.risk_coverage[4][1]), false), card("Error at full coverage", x.risk_coverage[9][1], fmt.pct(x.risk_coverage[9][1]), CR.map(c => c.risk_coverage[9][1]), false)]),
+    grp("Aggregation", "#1e6b52", [card("Confidence-weighted", x.confidence_weighted, fmt.f3(x.confidence_weighted), all("confidence_weighted"), true), card("Surprisingly popular", x.surprisingly_popular, fmt.f3(x.surprisingly_popular), all("surprisingly_popular"), true)]),
+    grp("Independence", "#1e6b52", [card("Single persona accuracy", x.single, fmt.f3(x.single), all("single"), true), card("Mean agreement", x.agreement, fmt.f2(x.agreement), all("agreement"), null)]),
+    grp("Label-free signals", "#1e6b52", [card("Answer homogeneity", x.answer_homogeneity, fmt.f2(x.answer_homogeneity), all("answer_homogeneity"), false), card("Surprise", x.surprise, fmt.f3(x.surprise), all("surprise"), null)]),
+    grp("Abstention", "#1e6b52", [card("Error at 50% coverage", x.risk_coverage[4][1], fmt.pct(x.risk_coverage[4][1]), CR.map(c => c.risk_coverage[4][1]), false), card("Error at full coverage", x.risk_coverage[9][1], fmt.pct(x.risk_coverage[9][1]), CR.map(c => c.risk_coverage[9][1]), false)]),
   ].join("");
   const axes = ["Majority", "Conf.-weighted", "Surpr. popular", "Independence", "Metacognition", "No false consensus"];
   const v = (c) => [c.majority, c.confidence_weighted, c.surprisingly_popular, c.n_eff / 50, Math.max(0, 2 * (c.meta_auroc - 0.5)), 1 - c.consensus_errors];

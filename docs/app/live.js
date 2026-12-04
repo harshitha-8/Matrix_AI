@@ -69,19 +69,19 @@
       G.edge["t_" + t] = el("path", { d: curve(G.dom[d], G.leaf[t], 0), fill: "none", stroke: C.line, "stroke-width": 1.4 }, gEdges);
       G.edge["tr_" + t] = el("path", { d: curve(G.leaf[t], G.dom[d], 0), fill: "none", stroke: "none" }, gEdges);
       G.edge["v_" + t] = el("path", { d: `M${VER[0]},${VER[1]} C${VER[0] + 260},${VER[1] - 40} ${G.leaf[t][0] - 80},${G.leaf[t][1]} ${G.leaf[t][0] - 10},${G.leaf[t][1]}`,
-        fill: "none", stroke: C.acc, "stroke-width": 0.8, "stroke-dasharray": "2 4", opacity: 0, class: "vlink" }, gEdges);
+        fill: "none", stroke: C.amber, "stroke-width": 0.8, "stroke-dasharray": "2 4", opacity: 0, class: "vlink" }, gEdges);
     });
     // nodes
     const node = (xy, r, label, sub, fill, stroke) => { const g = el("g", { transform: `translate(${xy[0]},${xy[1]})` }, gNodes);
       el("circle", { r, fill, stroke, "stroke-width": 2 }, g);
-      el("text", { y: 4, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: fill === C.ink || fill === C.acc ? "#fff" : C.ink }, g, label);
+      el("text", { y: 4, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: fill === C.ink || fill === C.acc || fill === C.amber ? "#fff" : C.ink }, g, label);
       if (sub) el("text", { y: r + 16, "text-anchor": "middle", "font-size": 11, fill: C.mute }, g, sub); return g; };
-    G.user = node(USER, 44, "User", "sees: their own life", "#fff", C.ink);
-    G.agent = node(AGENT, 46, "Agent", "sees: only the present", C.ink, C.ink);
-    G.ver = node(VER, 34, "Verifier", "", "#fff", C.acc);
-    G.verSub = el("text", { x: VER[0] - 48, y: VER[1] + 4, "font-size": 11.5, fill: C.acc, "text-anchor": "end" }, gNodes, "sees the whole episode, after the fact");
+    G.user = node(USER, 44, "User", "sees: their own life", "#fff", C.acc);
+    G.agent = node(AGENT, 46, "Agent", "sees: only the present", C.acc, C.acc);
+    G.ver = node(VER, 34, "Verifier", "", "#fff", C.amber);
+    G.verSub = el("text", { x: VER[0] - 48, y: VER[1] + 4, "font-size": 11.5, fill: C.amber, "text-anchor": "end" }, gNodes, "sees the whole episode, after the fact");
     DOMS.forEach(d => { const on = active.includes(d), g = el("g", { transform: `translate(${G.dom[d][0]},${G.dom[d][1]})` }, gNodes);
-      el("rect", { x: -38, y: -13, width: 76, height: 26, rx: 13, fill: on ? "#fff" : C.soft, stroke: on ? C.ink : C.line, "stroke-width": 1.2 }, g);
+      el("rect", { x: -38, y: -13, width: 76, height: 26, rx: 13, fill: on ? "#fff" : C.soft, stroke: on ? C.acc : C.line, "stroke-width": 1.2 }, g);
       el("text", { y: 4, "text-anchor": "middle", "font-size": 11.5, fill: on ? C.ink : C.faint }, g, d); G.dom[d].g = g; });
     st.topics.forEach(t => { const g = el("g", { transform: `translate(${G.leaf[t][0]},${G.leaf[t][1]})` }, gNodes);
       const dot = el("circle", { r: 7, fill: "#fff", stroke: C.line, "stroke-width": 2 }, g);
@@ -107,8 +107,8 @@
     if (e.type === "request") { s.requested = true; if (animate) { pulse("ua", C.ink, 700); flash(G.user); } }
     if (e.type === "withdraw") { s.withdrawn = true; if (animate) pulse("ua", C.red, 700); }
     if (e.type === "confirm" || e.type === "deny") { s.seen = s.seen || e.type === "confirm"; if (animate) pulse("ua", e.type === "confirm" ? C.acc : C.faint, 600); }
-    if (e.type === "ask") { s.asked = true; s.askLabel = e.label; if (animate) { pulse("au", verifier ? LAB[e.label] : C.ink, 600); flash(G.agent); } }
-    if (e.type === "act") { s.label = s.label || e.label; if (animate) { flash(G.agent); pulse("d_" + d, verifier ? LAB[e.label] : C.ink, 450); setTimeout(() => pulse("t_" + e.topic, verifier ? LAB[e.label] : C.ink, 450), 320); } }
+    if (e.type === "ask") { s.asked = true; s.askLabel = e.label; if (animate) { pulse("au", verifier ? LAB[e.label] : C.acc, 600); flash(G.agent); } }
+    if (e.type === "act") { s.label = s.label || e.label; if (animate) { flash(G.agent); pulse("d_" + d, verifier ? LAB[e.label] : C.acc, 450); setTimeout(() => pulse("t_" + e.topic, verifier ? LAB[e.label] : C.acc, 450), 320); } }
     if (e.type === "missed") { s.label = "missed"; }
   }
   function setT(t, animate) {
@@ -124,7 +124,7 @@
     st.topics.forEach(t => { const s = st.state[t], L = G.leaf[t], n = st.truth[t];
       let fill = "#fff", stroke = C.line;
       if (s.seen || s.requested) stroke = C.ink;
-      if (s.label && s.label !== "missed") fill = verifier ? LAB[s.label] : C.ink;
+      if (s.label && s.label !== "missed") fill = verifier ? LAB[s.label] : C.acc;
       if (s.label === "missed" && verifier) { stroke = LAB.missed; fill = C.soft; }
       if (s.withdrawn) stroke = C.red;
       L.dot.setAttribute("fill", fill); L.dot.setAttribute("stroke", stroke);
@@ -163,7 +163,7 @@
       if (e.type === "ask") el("circle", { cx: X(e.t), cy: 69, r: 4.5, fill: "#fff", stroke: C.ink, "stroke-width": 1.8, "data-label": e.label, class: "tf ask" }, svg);
     });
     G.tmask = el("rect", { x: X(0), y: 12, width: 0, height: Ht - 28, fill: "rgba(255,255,255,.86)" }, svg);
-    G.tcur = el("line", { x1: X(0), x2: X(0), y1: 10, y2: Ht - 16, stroke: C.acc, "stroke-width": 2 }, svg);
+    G.tcur = el("line", { x1: X(0), x2: X(0), y1: 10, y2: Ht - 16, stroke: C.amber, "stroke-width": 2 }, svg);
     G.tX = X; G.tW = Wt - R;
     svg.onclick = (evt) => { const r = svg.getBoundingClientRect(), x = (evt.clientX - r.left) / r.width * Wt; setT((x - L) / (Wt - L - R) * (st.ep.horizon + 8)); };
   }
@@ -172,7 +172,7 @@
     G.tcur.setAttribute("x1", x); G.tcur.setAttribute("x2", x);
     // the agent cannot see the future: mask it in the agent's view
     G.tmask.setAttribute("x", x + 1); G.tmask.setAttribute("width", verifier ? 0 : Math.max(0, G.tW - x));
-    $("lvTime").querySelectorAll(".act,.ask").forEach(n => { const c = verifier ? LAB[n.dataset.label] : C.ink;
+    $("lvTime").querySelectorAll(".act,.ask").forEach(n => { const c = verifier ? LAB[n.dataset.label] : C.acc;
       if (n.classList.contains("act")) n.setAttribute("fill", c); else n.setAttribute("stroke", c); });
   }
 
@@ -202,11 +202,11 @@
     const verifier = $("lvView").dataset.v === "verifier";
     document.querySelectorAll("#lvView button").forEach(b => b.classList.toggle("on", b.dataset.v === $("lvView").dataset.v));
     G.svg.querySelectorAll(".vlink").forEach(p => p.setAttribute("opacity", verifier ? 0.35 : 0));
-    G.ver.querySelector("circle").setAttribute("fill", verifier ? C.acc : "#fff");
+    G.ver.querySelector("circle").setAttribute("fill", verifier ? C.amber : "#fff");
     G.ver.querySelector("text").setAttribute("fill", verifier ? "#fff" : C.ink);
     G.verSub.setAttribute("opacity", verifier ? 1 : 0.35);
-    G.edge.va.setAttribute("stroke", verifier ? C.acc : C.line);
-    $("lvViewNote").textContent = verifier ? "Verifier's view: the whole episode, including the future, and a label for every action." : "Agent's view: only what has happened so far. The future is hidden.";
+    G.edge.va.setAttribute("stroke", verifier ? C.amber : C.line);
+    $("lvViewNote").style.color = verifier ? C.amber : C.acc; $("lvViewNote").textContent = verifier ? "Verifier's view: the whole episode, including the future, and a label for every action." : "Agent's view: only what has happened so far. The future is hidden.";
   }
 
   function init() {
