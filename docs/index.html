@@ -145,15 +145,15 @@ footer{border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;padd
 <!-- ===================================================== LIVE -->
 <section class="view on" id="live">
   <div class="hero">
-    <h1>An agent only sees the present. The verifier sees the whole story.</h1>
-    <p>Watch one simulated user's 48 hours. Cues arrive, the user asks for help, plans change, and the agent decides to act, ask or wait. Then switch to the verifier's view: it knows how the episode ended and what the agent had actually seen, so it can tell anticipation from a lucky guess.</p>
+    <h1>Hindsight-grounded verification of proactive actions: one simulated episode</h1>
+    <p>The agent's policy conditions only on observations up to the current step <i>t</i>. The verifier is given privileged access to the complete episode (latent needs, the step at which evidence first appeared, request and withdrawal times) and assigns a label to every action; this information is used for evaluation only, never for acting. Step through a 48-hour episode (one step per hour) and compare the two information sets.</p>
   </div>
   <div class="lvbar">
     <button id="lvPlay" class="lvplay">▶ Play</button>
     <label>speed <select id="lvSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
     <span id="lvClock" class="lvclock">hour 00 / 48</span>
     <input type="range" id="lvScrub" min="0" max="56" step="0.1" value="0" style="flex:1;min-width:160px">
-    <div id="lvView" class="seg" data-v="agent"><button data-v="agent" class="on">Agent's view</button><button data-v="verifier">Verifier's view</button></div>
+    <div id="lvView" class="seg" data-v="agent"><button data-v="agent" class="on">Agent view (observations ≤ t)</button><button data-v="verifier">Verifier view (full episode)</button></div>
   </div>
   <div class="lvgrid">
     <div class="lvmain">
@@ -169,13 +169,13 @@ footer{border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;padd
       <div class="lvbox" id="lvPersona"></div>
     </aside>
   </div>
-  <div class="note">Every pulse on the diagram is an observation or an action from the simulator used throughout this site; nothing is scripted. Try the habit guesser, then the calibrated agent, on the same episode.</div>
+  <div class="note">Each animated transition corresponds to an observation or an action in the simulated trace (same simulator as the leaderboards); no event is hand-placed. Comparing the habit-guessing policy with the calibrated policy on the same seed isolates the effect of evidence-free early actions.</div>
 </section>
 
 <!-- ===================================================== AGENTS -->
 <section class="view" id="agents">
   <div class="hero">
-    <h1>Proactive agents, graded by what they knew when they acted</h1>
+    <h1>Outcome-only versus hindsight-grounded scores for proactive agents</h1>
     <p>Each agent runs on the same 300 simulated user episodes (48 hours each; foreseeable, unforeseeable and withdrawn needs, and misleading cues). The <b>hindsight-grounded</b> verifier reads the revealed future plus the agent's evidence log and labels every action. The <b>outcome-only</b> grader checks the end state. Click a row for the full profile.</p>
   </div>
   <div class="toolbar">Sort by
@@ -189,7 +189,7 @@ footer{border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;padd
 <!-- ===================================================== CROWDS -->
 <section class="view" id="crowds">
   <div class="hero">
-    <h1>Persona crowds: when is the aggregate worth trusting?</h1>
+    <h1>Aggregation accuracy and independence diagnostics for simulated persona crowds</h1>
     <p>Each row is a crowd of 50 persona agents answering 400 four-option questions. Every agent reports an answer, a confidence, and a prediction of how the others will answer. Rows differ in persona collapse, experts, how closely predictions mirror the crowd, and the base model's metacognition. Click a row for the full profile, or build your own crowd below.</p>
   </div>
   <div class="toolbar">Sort by

@@ -10,9 +10,9 @@
   const C = { ink: "#161616", mute: "#55554f", faint: "#8a8a82", line: "#d9d9d2", soft: "#efefe9", acc: "#1e6b52", red: "#b03a2e", amber: "#a66a00" };
   const LAB = { anticipated: C.acc, reactive: "#5f8d7c", lucky: C.amber, late: "#8a8a82", missed: "#b8b8b0", false_alarm: C.red, unfounded: C.red,
     stale: "#7a2d22", reasonable_then_changed: "#8a8a82", grounded_ask: C.ink, unfounded_ask: C.amber };
-  const LABTXT = { anticipated: "anticipated", reactive: "reactive", lucky: "lucky guess", late: "late", missed: "missed", false_alarm: "false alarm",
+  const LABTXT = { anticipated: "anticipated", reactive: "reactive", lucky: "lucky (unsupported)", late: "late", missed: "missed", false_alarm: "false alarm",
     unfounded: "unfounded", stale: "stale", reasonable_then_changed: "plans changed (ok)", grounded_ask: "question with evidence", unfounded_ask: "question, no evidence" };
-  const KIND = { foreseeable: "real need, gives warning", unforeseeable: "real need, no warning", withdrawn: "plans will change" };
+  const KIND = { foreseeable: "latent need, preceded by cues", unforeseeable: "latent need, no prior cue", withdrawn: "need later withdrawn" };
   const AGENTS = { calibrated: "Calibrated (asks when unsure)", first_cue: "First cue (acts on any evidence)", profile_guess: "Habit guesser",
     calibrated_no_ask: "Calibrated, never asks", reactive: "Reactive (waits to be asked)" };
   const W = 1000, H = 470, USER = [120, 250], AGENT = [440, 250], VER = [440, 70];
@@ -76,10 +76,10 @@
       el("circle", { r, fill, stroke, "stroke-width": 2 }, g);
       el("text", { y: 4, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: fill === C.ink || fill === C.acc || fill === C.amber ? "#fff" : C.ink }, g, label);
       if (sub) el("text", { y: r + 16, "text-anchor": "middle", "font-size": 11, fill: C.mute }, g, sub); return g; };
-    G.user = node(USER, 44, "User", "sees: their own life", "#fff", C.acc);
-    G.agent = node(AGENT, 46, "Agent", "sees: only the present", C.acc, C.acc);
+    G.user = node(USER, 44, "User", "source of requests and answers", "#fff", C.acc);
+    G.agent = node(AGENT, 46, "Agent", "policy π(a | o≤t)", C.acc, C.acc);
     G.ver = node(VER, 34, "Verifier", "", "#fff", C.amber);
-    G.verSub = el("text", { x: VER[0] - 48, y: VER[1] + 4, "font-size": 11.5, fill: C.amber, "text-anchor": "end" }, gNodes, "sees the whole episode, after the fact");
+    G.verSub = el("text", { x: VER[0] - 48, y: VER[1] + 4, "font-size": 11.5, fill: C.amber, "text-anchor": "end" }, gNodes, "privileged: full episode, evaluation only");
     DOMS.forEach(d => { const on = active.includes(d), g = el("g", { transform: `translate(${G.dom[d][0]},${G.dom[d][1]})` }, gNodes);
       el("rect", { x: -38, y: -13, width: 76, height: 26, rx: 13, fill: on ? "#fff" : C.soft, stroke: on ? C.acc : C.line, "stroke-width": 1.2 }, g);
       el("text", { y: 4, "text-anchor": "middle", "font-size": 11.5, fill: on ? C.ink : C.faint }, g, d); G.dom[d].g = g; });
@@ -129,7 +129,7 @@
       if (s.withdrawn) stroke = C.red;
       L.dot.setAttribute("fill", fill); L.dot.setAttribute("stroke", stroke);
       L.tx.setAttribute("fill", s.seen || s.requested || s.label ? C.ink : C.mute);
-      const kind = n ? KIND[n.kind] : st.ep.distractors.includes(t) ? "misleading cues" : "habit only, no need";
+      const kind = n ? KIND[n.kind] : st.ep.distractors.includes(t) ? "distractor (spurious cues)" : "prior only, no need";
       L.tag.textContent = verifier ? (s.label ? `${kind} · ${LABTXT[s.label]}` : kind) : "";
       L.tag.setAttribute("opacity", verifier ? 1 : 0);
       L.tag.setAttribute("fill", s.label && verifier ? LAB[s.label] : C.acc);
@@ -153,8 +153,8 @@
     const svg = $("lvTime"), Wt = 1000, Ht = 92, L = 20, R = 20, X = (t) => L + (Wt - L - R) * t / (st.ep.horizon + 8);
     svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${Wt} ${Ht}`);
     for (let h = 0; h <= 48; h += 6) { el("line", { x1: X(h), x2: X(h), y1: 14, y2: Ht - 18, stroke: C.soft }, svg); el("text", { x: X(h), y: Ht - 4, "text-anchor": "middle", "font-size": 10.5, fill: C.faint }, svg, `${h}h`); }
-    el("text", { x: L, y: 10, "font-size": 10.5, fill: C.faint }, svg, "what happens");
-    el("text", { x: L, y: 56, "font-size": 10.5, fill: C.faint }, svg, "what the agent does");
+    el("text", { x: L, y: 10, "font-size": 10.5, fill: C.faint }, svg, "environment and user events");
+    el("text", { x: L, y: 56, "font-size": 10.5, fill: C.faint }, svg, "agent actions");
     st.ev.forEach(e => {
       if (e.type === "cue") el("circle", { cx: X(e.t), cy: 28, r: 2.6, fill: C.faint, class: "tf" }, svg);
       if (e.type === "request") el("rect", { x: X(e.t) - 4, y: 24, width: 8, height: 8, fill: C.ink, transform: `rotate(45 ${X(e.t)} 28)`, class: "tf" }, svg);
@@ -179,24 +179,24 @@
   // ------------------------------------------------------------------ side panels
   function persona() {
     const ep = st.ep, habits = Object.entries(ep.profile).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    $("lvPersona").innerHTML = `<div class="pk">Simulated user · episode ${ep.seed}</div>
-      <div class="ph">Habits the agent knows about</div>
+    $("lvPersona").innerHTML = `<div class="pk">Simulated user · seed ${ep.seed}</div>
+      <div class="ph">Profile priors available to the agent</div>
       ${habits.map(([t, p]) => `<div class="hb"><span>${t.replace(":", " · ").replace(/_/g, " ")}</span><i style="width:${Math.round(p * 160)}px"></i><b>${Math.round(100 * p)}%</b></div>`).join("")}
-      <div class="ph" style="margin-top:12px">This episode</div>
-      <div class="pm">${ep.needs.length} real needs over 48 hours, ${ep.distractors.length} topics with misleading cues. Which is which is hidden from the agent; switch to the verifier's view to see it.</div>`;
+      <div class="ph" style="margin-top:12px">Episode composition</div>
+      <div class="pm">${ep.needs.length} latent needs over 48 steps and ${ep.distractors.length} distractor topics with misleading cues. Need types are hidden from the agent and shown in the verifier view.</div>`;
   }
   function renderLog() {
     const verifier = $("lvView").dataset.v === "verifier";
     const words = { cue: "cue observed", request: "user asks for help", withdraw: "user's plans change", confirm: "user confirms", deny: "user says no", ask: "agent asks the user", act: "agent acts", missed: "need never handled" };
     const items = st.ev.slice(0, st.fired).filter(e => e.type !== "missed" || verifier).slice(-7).reverse();
-    $("lvLog").innerHTML = items.map(e => `<div class="lg"><span class="lt">${String(e.t).padStart(2, "0")}h</span><span>${words[e.type]} · ${pretty(e.topic)}</span>${verifier && e.label ? `<em style="color:${LAB[e.label]}">${LABTXT[e.label]}</em>` : ""}</div>`).join("") || `<div class="lg" style="color:${C.faint}">Press play. Events appear here as they happen.</div>`;
+    $("lvLog").innerHTML = items.map(e => `<div class="lg"><span class="lt">${String(e.t).padStart(2, "0")}h</span><span>${words[e.type]} · ${pretty(e.topic)}</span>${verifier && e.label ? `<em style="color:${LAB[e.label]}">${LABTXT[e.label]}</em>` : ""}</div>`).join("") || `<div class="lg" style="color:${C.faint}">Press play to step through the trace.</div>`;
   }
   function score() {
     const done = st.t >= st.ep.horizon, verifier = $("lvView").dataset.v === "verifier";
     $("lvScore").innerHTML = done || verifier ?
-      `<div><span>Outcome-only grade</span><b>${st.o.score.toFixed(2)}</b></div><div><span>Hindsight-grounded grade</span><b style="color:${st.g.score < st.o.score - 0.05 ? C.red : C.acc}">${st.g.score.toFixed(2)}</b></div>
-       <div class="sm">${st.g.score < st.o.score - 0.05 ? "The end state looks better than the agent's reasoning was." : "The end state and the evidence agree."}</div>`
-      : `<div class="sm">Grades appear when the episode ends, or switch to the verifier's view.</div>`;
+      `<div><span>Outcome-only score</span><b>${st.o.score.toFixed(2)}</b></div><div><span>Hindsight-grounded score</span><b style="color:${st.g.score < st.o.score - 0.05 ? C.red : C.acc}">${st.g.score.toFixed(2)}</b></div>
+       <div class="sm">${st.g.score < st.o.score - 0.05 ? "Outcome-only score exceeds the grounded score: some credited actions were not supported by evidence observed at the time." : "The two scores agree to within 0.05."}</div>`
+      : `<div class="sm">Scores are shown at the end of the episode or in the verifier view.</div>`;
   }
   function applyView() {
     const verifier = $("lvView").dataset.v === "verifier";
@@ -206,7 +206,7 @@
     G.ver.querySelector("text").setAttribute("fill", verifier ? "#fff" : C.ink);
     G.verSub.setAttribute("opacity", verifier ? 1 : 0.35);
     G.edge.va.setAttribute("stroke", verifier ? C.amber : C.line);
-    $("lvViewNote").style.color = verifier ? C.amber : C.acc; $("lvViewNote").textContent = verifier ? "Verifier's view: the whole episode, including the future, and a label for every action." : "Agent's view: only what has happened so far. The future is hidden.";
+    $("lvViewNote").style.color = verifier ? C.amber : C.acc; $("lvViewNote").textContent = verifier ? "Verifier view: complete episode, with the verifier's label for each action." : "Agent view: observations up to the current step; later events are masked.";
   }
 
   function init() {

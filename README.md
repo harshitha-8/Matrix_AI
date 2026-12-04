@@ -19,7 +19,7 @@ The page also has two leaderboards (11 agents, 10 persona crowds plus one you co
 
 Two small, tested design studies on evaluation for personal agents and simulated persona populations:
 
-1. **[Hindsight-grounded verification](#part-1-hindsight-grounded-verification-for-proactive-agents).** Was it anticipation or a lucky guess? A verifier that uses the *revealed future* of a simulated episode to grade whether an agent's early actions were backed by evidence it had actually seen.
+1. **[Hindsight-grounded verification](#part-1-hindsight-grounded-verification-for-proactive-agents).** A verifier with privileged access to the complete simulated episode labels each agent action by whether it was supported by evidence observed before the action was taken, and compares this with an outcome-only grade.
 2. **[Collective metacognition](#part-2-when-can-a-simulated-persona-crowd-be-trusted).** When can a simulated persona crowd be trusted? Diagnostics for persona collapse, shared hallucinations and metacognition in crowds of persona agents built on one base model.
 
 Both run on simulated data with explicit ground truth, so every metric can be checked. They are not results on real agents or real LLMs.
